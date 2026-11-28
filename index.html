@@ -695,11 +695,12 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
   function done(){closeM();nextTurn()}
   function challenge(w){const t=cur(),who=`${ic(t)} ${esc(t.name)}`;
     if(w.quick){const q=drawQuick();return ask({tag:'⚡ سؤال دبل',who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
-    const topRow=`<div class="qtop"><span class="tag">${w.e} ${w.s}</span><span>${who}</span><span class="pts">${w.gift||w.steal||w.pts} نقطة</span>${w.time?'<span class="timer" id="qt"></span>':''}</div><div class="qdesc">${w.d}</div>`;
-    if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};return}
+    const topRow=`<button class="qx" id="wx" aria-label="سكّر وعيد اللفّة">✕</button><div class="qtop"><span class="tag">${w.e} ${w.s}</span><span>${who}</span><span class="pts">${w.gift||w.steal||w.pts} نقطة</span>${w.time?'<span class="timer" id="qt"></span>':''}</div><div class="qdesc">${w.d}</div>`;
+    const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
+    if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
     if(w.steal){openM(topRow+`<div class="row" id="vic">${chips([t.id])}<button class="btn" id="no">نسامحهم</button></div>`);
-      onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=done;return}
-    openM(topRow+`<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;
+      onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=done;again();return}
+    openM(topRow+`<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
     $('st').onclick=()=>{timerStart(w.time,'qt');$('ca').innerHTML=`<button class="btn good xl" id="y">نجحوا</button><button class="btn dark xl" id="nn">ما نجحوا</button>`;
       $('y').onclick=()=>{addScore(t.id,w.pts,true);bigOK();done()};$('nn').onclick=()=>{bigX();done()}}}},
 
