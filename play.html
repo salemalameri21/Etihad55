@@ -56,6 +56,13 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 .mic{font-size:90px;line-height:1;animation:breathe 1s infinite}
 .num{font-family:var(--display);font-size:120px;line-height:1;color:var(--c)}
 .hint{color:var(--mute);font-weight:600;font-size:14px;text-align:center}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto}
+.mem button{aspect-ratio:1;border-radius:12px;border:2px solid var(--ink);font-size:min(9vw,40px);position:relative;
+  background:linear-gradient(90deg,transparent 75%,var(--red) 75%),linear-gradient(180deg,var(--green) 33.3%,#fff 33.3% 66.6%,var(--ink) 66.6%)}
+.mem button b{font-size:.5em;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:0 .4em}
+.mem button.open,.mem button.done{background:#fff}
+.mem button.done{opacity:.45}
+.mem button:not(:disabled):active{transform:scale(.94)}
 .flash{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;font-family:var(--display);font-size:60vw;color:#fff;animation:fl 1.1s forwards}
 .flash.ok{background:rgba(0,115,47,.92)}.flash.bad{background:rgba(200,12,34,.92)}
 @keyframes fl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
@@ -165,6 +172,13 @@ function render(){
   $('chg').onclick=()=>{my=null;store(null);tx({type:'join',team:null});render()};
   document.body.style.setProperty('--c',okColor(t.color));
 
+  const MM=S.mem;
+  if(MM){prevArm=false;const mt=MM.turn===my,tt=S.teams.find(x=>x.id===MM.turn);
+    if(!MM.left){status('خلصت البطاقات!','ok');return body('<div class="big">خلصت اللعبة 🎉</div>')}
+    status(mt?'دوركم! اقلبوا بطاقتين':'دور '+(tt?tt.name:'')+'…',mt?'go':'');
+    if(mt&&!prevTurn){vib([120,60,120]);buzzS()}prevTurn=mt;
+    body(`<div class="mem">${MM.cards.map((c,i)=>`<button data-m="${i}" class="${c.by?'done':c.open?'open':''}" ${!mt||MM.lock||c.open||c.by?'disabled':''} aria-label="بطاقة ${i+1}">${c.e?c.e:`<b>${i+1}</b>`}</button>`).join('')}</div><div class="hint">${mt?'كل زوج متشابه بـ50 نقطة':'تابعوا على الشاشة'}</div>`);
+    document.querySelectorAll('[data-m]:not([disabled])').forEach(b=>b.onclick=()=>{b.disabled=true;tx({type:'mem-pick',i:Number(b.dataset.m)})});return}
   const X=S.xo;
   if(X&&(X.players.X===my||X.players.O===my)){prevArm=false;return xoView(X)}
   prevTurn=false;

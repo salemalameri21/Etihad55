@@ -152,6 +152,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .hint{color:var(--mute);font-size:.85em;font-weight:500}
 
 /* إضافات */
+.mnum{font-family:var(--body);font-size:.45em;font-weight:800;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:0 .45em;line-height:1.5}
 .avbtn{flex:none;border-radius:50%}.avbtn i{font-style:normal;width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:1.1em;overflow:hidden}
 .avbtn:hover i{box-shadow:0 0 0 3px var(--gold)}
 .iconpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
@@ -484,7 +485,7 @@ function showTurn(on=true){const el=$('hTurn'),t=cur();if(!on||!t){el.hidden=tru
   el.hidden=false;el.style.setProperty('--c',t.color);el.innerHTML=`<i>${ic(t)}</i>الدور على ${esc(t.name)} <span style="opacity:.6">▾</span>`;
   el.setAttribute('role','button');el.tabIndex=0;el.title='اضغط عشان تغيّر الفريق اللي عليه الدور';
   el.onclick=()=>{if(modal.classList.contains('on'))return;openM(`<h2 style="font-size:clamp(26px,3vw,44px)">على من الدور؟</h2><div class="row" id="tpick">${chips()}</div><div class="row"><button class="btn" id="tpx">إلغاء</button></div>`);
-    onChips($('tpick'),id=>{const k=S.teams.findIndex(x=>x.id===id);if(k>=0){S.turn=k;save()}closeM();showTurn();if(S.view==='memory'||S.view==='wheel'||S.view==='board')NET.send()});$('tpx').onclick=closeM};
+    onChips($('tpick'),id=>{const k=S.teams.findIndex(x=>x.id===id);if(k>=0){S.turn=k;save()}closeM();showTurn();NET.send()});$('tpx').onclick=closeM};
   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}}
 function head(t,sub=''){$('hTitle').textContent=t;$('hSub').textContent=sub}
 
@@ -541,7 +542,7 @@ function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.oncli
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
@@ -560,7 +561,7 @@ const NET={final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new 
       else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
-    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null}},
+    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null,mem:this.memF?this.memF():null}},
   send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,yside:c.fside||null}))}catch(e){}})},
   sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,yside:c.fside||null}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
@@ -573,7 +574,8 @@ const NET={final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new 
     const id=c.team;if(!team(id))return;
     if(d.type==='buzz'&&this.onBuzz)this.onBuzz(id);
     else if(d.type==='xo-pick'&&this.onXoPick)this.onXoPick(id,Number(d.cell));
-    else if(d.type==='xo-ans'&&this.onXoAns)this.onXoAns(id,Number(d.i))}
+    else if(d.type==='xo-ans'&&this.onXoAns)this.onXoAns(id,Number(d.i))
+    else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i))}
 };
 function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
@@ -756,14 +758,18 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
 memory(){head('لعبة الذاكرة','كل زوج متشابه بـ50 نقطة، واللي يصيب يلعب مرة ثانية');showTurn();
   const em=['🦅','🐪','🌴','☕','⛵','🕌','🐎','🚀','🌙','⭐'];
   const nm=['صقر','جمل','نخلة','قهوة','سفينة','مسجد','حصان','صاروخ','هلال','نجمة'],nt=[262,294,330,349,392,440,494,523,587,659];
-  let cards=[...em,...em].map(e=>({e,open:false,by:null})).sort(()=>Math.random()-.5),sel=[],lock=false;
-  const draw=()=>{const left=cards.filter(c=>!c.by).length;
-    stage.innerHTML=`<div class="center"><div class="mem">${cards.map((c,i)=>`<button data-i="${i}" class="${c.by?'done':c.open?'open':''}" style="--c:${c.by?team(c.by)?.color||'#999':''}" aria-label="بطاقة ${i+1}">${c.open||c.by?c.e:''}</button>`).join('')}</div>
-     ${left?'':'<div class="row"><h2 style="font-size:2em">خلصت البطاقات!</h2><button class="btn primary" id="mb">رجوع للجولات</button></div>'}</div>`;
-    if(!left){$('mb').onclick=()=>go('hub');return}
-    stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=cards[i];if(lock||c.open||c.by)return;c.open=true;sel.push(i);const k=em.indexOf(c.e);tone(nt[k],.3,'triangle',.2);if(S.sound)say(nm[k],true);draw();
-      if(sel.length===2){const [x,y]=sel;sel=[];if(cards[x].e===cards[y].e){cards[x].by=cards[y].by=cur().id;addScore(cur().id,50,true);sfx.cheer();draw()}
-        else{lock=true;setTimeout(()=>{cards[x].open=cards[y].open=false;lock=false;if(S.view==='memory'){sfx.boing();nextTurn();draw()}},1300)}}})};
+  const G={cards:[...em,...em].map(e=>({e,open:false,by:null})).sort(()=>Math.random()-.5),sel:[],lock:false};
+  const mine=()=>S.view==='memory'&&NET.memG===G;NET.memG=G;
+  NET.memF=()=>mine()?{turn:cur()?cur().id:null,lock:G.lock,cards:G.cards.map(c=>({e:(c.open||c.by)?c.e:null,by:c.by,open:c.open})),left:G.cards.filter(c=>!c.by).length}:null;
+  const draw=()=>{if(!mine())return;const left=G.cards.filter(c=>!c.by).length;
+    stage.innerHTML=`<div class="center"><div class="mem">${G.cards.map((c,i)=>`<button data-i="${i}" class="${c.by?'done':c.open?'open':''}" style="--c:${c.by?team(c.by)?.color||'#999':''}" aria-label="بطاقة ${i+1}">${c.open||c.by?c.e:`<b class="mnum">${i+1}</b>`}</button>`).join('')}</div>
+     ${left?(NET.count(cur()?.id)?'<p class="lead">📱 الفريق اللي عليه الدور يقلب البطاقات من تلفونه</p>':''):'<div class="row"><h2 style="font-size:2em">خلصت البطاقات!</h2><button class="btn primary" id="mb">رجوع للجولات</button></div>'}</div>`;
+    if(!left){$('mb').onclick=()=>go('hub');sfx.win();burst();NET.send();return}
+    stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));NET.send()};
+  function flip(i){if(!mine())return;const c=G.cards[i];if(!c||G.lock||c.open||c.by)return;c.open=true;G.sel.push(i);const k=em.indexOf(c.e);tone(nt[k],.3,'triangle',.2);if(S.sound)say(nm[k],true);draw();
+    if(G.sel.length===2){const [x,y]=G.sel;G.sel=[];if(G.cards[x].e===G.cards[y].e){G.cards[x].by=G.cards[y].by=cur().id;addScore(cur().id,50,true);sfx.cheer();draw()}
+      else{G.lock=true;NET.send();setTimeout(()=>{G.cards[x].open=G.cards[y].open=false;G.lock=false;if(mine()){sfx.boing();nextTurn();draw()}},1300)}}}
+  NET.onMemPick=(id,i)=>{if(!mine()||!cur()||id!==cur().id)return;flip(i)};
   draw()},
 
 speed(){head('جولة السرعة','ستين ثانية وكل جواب صحيح بـ100 نقطة');showTurn(false);
@@ -851,7 +857,7 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
     ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
-function go(v){timerStop();if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go(v){timerStop();if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
