@@ -37,7 +37,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .top{grid-column:2;background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;padding:10px clamp(16px,2vw,32px);min-height:clamp(52px,6vh,84px);flex-wrap:wrap}
 .top h1{font-size:clamp(22px,2.5vw,44px)}
 .top .sub{opacity:.85;font-weight:500;font-size:.9em}
-.turn{margin-inline-start:auto;background:#fff;color:var(--ink);border-radius:999px;padding:5px 16px 5px 6px;font-weight:800;display:flex;align-items:center;gap:8px;font-size:.9em}
+.turn{cursor:pointer;margin-inline-start:auto;background:#fff;color:var(--ink);border-radius:999px;padding:5px 16px 5px 6px;font-weight:800;display:flex;align-items:center;gap:8px;font-size:.9em}
 .turn i{font-style:normal;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--c)}
 .turn[hidden]{display:none}
 
@@ -120,7 +120,11 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .sc{flex:1 0 96px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:6px;background:#242424;border-radius:10px;padding:6px 8px;border-bottom:5px solid var(--c);min-width:0}
 .sc.lead{background:#3a2f0c}
 .sci{grid-row:1/3;width:2.5em;height:2.5em;border-radius:50%;background:var(--c);display:grid;place-items:center}
-.scn{font-size:.72em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.scn{font-size:.72em;font-weight:700;display:grid;line-height:1.2;min-width:0}
+.scn small{font-size:.85em;opacity:.65;white-space:nowrap}
+.scn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.08em}
+.tnm{flex:1;display:grid;min-width:0}.tnm small{font-size:.72em;color:var(--mute);font-weight:800;padding-inline-start:6px}
+.tnm input{padding-top:0}
 .scv{grid-column:2;font-family:var(--display);font-weight:400;font-size:1.5em;line-height:1;font-variant-numeric:tabular-nums}
 .sc.lead .scv{color:var(--gold)}
 .scb{grid-row:1/3;grid-column:3;display:grid;gap:3px}
@@ -414,6 +418,20 @@ const XOQ=[
 ['شو نسمّي بيت سعف النخيل القديم؟','العريش','الخيمة','القلعة'],
 ['أي إمارة كل سواحلها على خليج عُمان؟','الفجيرة','الشارقة','رأس الخيمة']
 ];
+const FINALQ=[
+['في أي سنة انطلق مسبار الأمل للمريخ؟','2020','2019','2021'],
+['كم طول برج خليفة تقريباً؟','828 متر','728 متر','928 متر'],
+['كم نجمة في شعار دولة الإمارات؟','7','5','9'],
+['كم ساعة فرق التوقيت بين الإمارات وغرينتش؟','4 ساعات','3 ساعات','5 ساعات'],
+['شو أكبر جزيرة في الإمارات؟','أبو الأبيض','ياس','السعديات'],
+['متحف اللوفر أبوظبي على أي جزيرة؟','السعديات','ياس','الريم'],
+['منطقة الظفرة في أي إمارة؟','أبوظبي','دبي','الشارقة'],
+['كم عضو في المجلس الوطني الاتحادي؟','40','30','50'],
+['شو أسرع طير في العالم؟','الشاهين','النسر','الحبارى'],
+['كم كوكب في المجموعة الشمسية؟','8','9','7'],
+['كم عظمة في جسم الإنسان الكبير؟','206','300','186'],
+['أي إمارة فيها مدينة كلباء؟','الشارقة','الفجيرة','رأس الخيمة']
+];
 const WHEEL=[
  {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'المقدّم يهمس بكلمة لواحد من الفريق. يمثّلها بدون صوت وفريقه يخمّن.',time:45,pts:150},
  {e:'🎁',s:'هدية',l:'هدية',d:'مبروك! 100 نقطة بدون أي تحدي.',gift:100},
@@ -434,6 +452,7 @@ const ROUNDS=[
  {v:'memory',n:'لعبة الذاكرة',d:'عشرين بطاقة مقلوبة. دوّروا على الأزواج المتشابهة.',t:10},
  {v:'emoji',n:'خمّن من الرموز',d:'رموز توصف شي من الإمارات مع ثلاث خيارات. الصغار أول.',t:10},
  {v:'speed',n:'جولة السرعة',d:'ستين ثانية لكل فريق، وكل جواب صحيح بمية نقطة.',t:15},
+ {v:'final',n:'التحدي الأخير',d:'الرجال ضد الحريم. الكل يجاوب من تلفونه، والنسبة الأعلى تفوز.',t:15},
  {v:'podium',n:'التتويج',d:'إعلان الفريق الفايز.',t:5,final:1}
 ];
 const COLORS=['#00843D','#C9962B','#1F6FB5','#8E44AD','#E67E22','#16A5A5','#D6457F','#7A5C3E','#5B6B7A','#B5341F'];
@@ -450,11 +469,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function newTeam(){const i=S.teams.length;const usedC=S.teams.map(t=>t.color);const k=COLORS.findIndex(c=>!usedC.includes(c));const j=k<0?i%10:k;
   return {id:S.nid++,name:'الفريق '+(ORD[i]||i+1),color:COLORS[j],icon:ICONS[j],score:0}}
 const team=id=>S.teams.find(t=>t.id===id);
+const tlabel=t=>{const i=S.teams.indexOf(t);return 'الفريق '+(ORD[i]||i+1)};
 const ic=t=>t.img?`<img class="av" src="${t.img}" alt="">`:t.icon;
 const cur=()=>S.teams[S.turn%S.teams.length];
 function nextTurn(){S.turn=(S.turn+1)%S.teams.length;save();showTurn()}
 function showTurn(on=true){const el=$('hTurn'),t=cur();if(!on||!t){el.hidden=true;return}
-  el.hidden=false;el.style.setProperty('--c',t.color);el.innerHTML=`<i>${ic(t)}</i>الدور على ${esc(t.name)}`}
+  el.hidden=false;el.style.setProperty('--c',t.color);el.innerHTML=`<i>${ic(t)}</i>الدور على ${esc(t.name)} <span style="opacity:.6">▾</span>`;
+  el.setAttribute('role','button');el.tabIndex=0;el.title='اضغط عشان تغيّر الفريق اللي عليه الدور';
+  el.onclick=()=>{if(modal.classList.contains('on'))return;openM(`<h2 style="font-size:clamp(26px,3vw,44px)">على من الدور؟</h2><div class="row" id="tpick">${chips()}</div><div class="row"><button class="btn" id="tpx">إلغاء</button></div>`);
+    onChips($('tpick'),id=>{const k=S.teams.findIndex(x=>x.id===id);if(k>=0){S.turn=k;save()}closeM();showTurn();if(S.view==='memory'||S.view==='wheel'||S.view==='board')NET.send()});$('tpx').onclick=closeM};
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}}
 function head(t,sub=''){$('hTitle').textContent=t;$('hSub').textContent=sub}
 
 /* ============ الصوت ============ */
@@ -490,7 +514,7 @@ function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 /* ============ النقاط ============ */
 function renderScores(){setTimeout(()=>NET.send(),0);const max=Math.max(0,...S.teams.map(t=>t.score));
   $('scores').innerHTML=S.teams.map(t=>`<div class="sc ${t.score===max&&max>0?'lead':''}" style="--c:${t.color}">
-   <span class="sci">${ic(t)}</span><span class="scn">${esc(t.name)}</span><b class="scv" id="sv${t.id}">${t.score}</b>
+   <span class="sci">${ic(t)}</span><span class="scn"><small>${tlabel(t)}</small>${t.name&&t.name!==tlabel(t)?`<span>${esc(t.name)}</span>`:""}</span><b class="scv" id="sv${t.id}">${t.score}</b>
    <span class="scb"><button data-id="${t.id}" data-d="50" aria-label="زيد 50 لـ${esc(t.name)}">+</button><button data-id="${t.id}" data-d="-50" aria-label="نقّص 50 من ${esc(t.name)}">−</button></span></div>`).join('')}
 function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)()}
 $('scores').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addScore(+b.dataset.id,+b.dataset.d,true)});
@@ -510,7 +534,7 @@ function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.oncli
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
@@ -529,20 +553,22 @@ const NET={on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:n
       else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
-    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo}},
-  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team}))}catch(e){}})},
-  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team}))}catch(e){}},
+    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null}},
+  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,yside:c.fside||null}))}catch(e){}})},
+  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,yside:c.fside||null}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
   live(){return this.on&&[...this.conns].some(c=>team(c.team))},
   msg(c,d){if(!d||typeof d!=='object')return;
     if(d.type==='join'){const id=Number(d.team);c.team=team(id)?id:null;this.sendTo(c);netUI();return}
     if(d.type==='hello'){this.sendTo(c);return}
+    if(d.type==='f-side'){c.fside=d.side==='m'?'m':d.side==='w'?'w':null;this.sendTo(c);if(this.onFinal)this.onFinal('side');return}
+    if(d.type==='f-ans'){if(this.onFinalAns)this.onFinalAns(c,Number(d.qi),Number(d.i));return}
     const id=c.team;if(!team(id))return;
     if(d.type==='buzz'&&this.onBuzz)this.onBuzz(id);
     else if(d.type==='xo-pick'&&this.onXoPick)this.onXoPick(id,Number(d.cell));
     else if(d.type==='xo-ans'&&this.onXoAns)this.onXoAns(id,Number(d.i))}
 };
-function netUI(){const b=$('nPhones');if(!NET.on)return;
+function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">${k}</span></span>`}).join('');
@@ -623,8 +649,8 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
    <label class="fam" for="fam">عائلة<input id="fam" placeholder="اسم العائلة (اختياري)" value="${esc(S.family)}"></label>
    <div class="tlist" id="tl"></div>
    ${NET.on?'<p class="lead">بعد ما تخلص الأسامي، اضغط «التلفونات» في الشريط الأحمر وخلّ الفرق تصوّر الباركود.</p>':''}<div class="row" style="justify-content:flex-start"><button class="btn" id="addT">أضف فريق</button><button class="btn primary xl" id="go">ابدأ المسابقة</button></div></div>`;
-  const draw=()=>{$('tl').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="--c:${t.color}"><label title="اختر صورة للفريق"><i>${ic(t)}</i><input type="file" accept="image/*" id="tf${t.id}" aria-label="صورة الفريق ${i+1}"></label><input id="tn${t.id}" value="${esc(t.name)}" aria-label="اسم الفريق ${i+1}"><button data-del="${t.id}">حذف</button></div>`).join('');
-    S.teams.forEach(t=>{$('tn'+t.id).oninput=e=>{t.name=e.target.value;save();renderScores()};
+  const draw=()=>{$('tl').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="--c:${t.color}"><label title="اختر صورة للفريق"><i>${ic(t)}</i><input type="file" accept="image/*" id="tf${t.id}" aria-label="صورة الفريق ${i+1}"></label><div class="tnm"><small>${tlabel(t)}</small><input id="tn${t.id}" value="${t.name===tlabel(t)?"":esc(t.name)}" placeholder="اكتب اسم الأسرة" aria-label="اسم ${tlabel(t)}"></div><button data-del="${t.id}">حذف</button></div>`).join('');
+    S.teams.forEach(t=>{$('tn'+t.id).oninput=e=>{t.name=e.target.value.trim()?e.target.value:tlabel(t);save();renderScores()};
       $('tf'+t.id).onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
         im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=220;
           c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,220,220);t.img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);save();draw();renderScores()};
@@ -740,6 +766,63 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
   const end=()=>{spDone.push(tm.id);stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">${n} إجابة صحيحة</h2><p class="lead">${esc(tm.name)} كسبوا ${n*100} نقطة في هالجولة.</p><button class="btn primary xl" id="sn">الفريق التالي</button></div>`;$('sn').onclick=pick};
   pick()},
 
+final(){head('التحدي الأخير','الرجال ضد الحريم');showTurn(false);
+  const F={phase:'lobby',qi:-1,score:{m:0,w:0},q:null,ans:new Map(),res:null,manual:false};
+  const mine=()=>S.view==='final'&&NET.finalF===F;NET.finalF=F;
+  const SIDES={m:{n:'الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'الحريم',i:'🧕',c:'#D6457F'}};
+  const counts=()=>{const r={m:0,w:0};NET.conns.forEach(c=>{if(c.fside)r[c.fside]++});return r};
+  const answered=()=>{const r={m:0,w:0};F.ans.forEach((v,c)=>{if(c.fside&&NET.conns.has(c))r[c.fside]++});return r};
+  const sync=()=>{if(!mine())return;const q=F.q;
+    NET.final={phase:F.phase,qi:F.qi,total:FINALQ.length,score:F.score,
+      q:q?{text:q.text,opts:q.opts}:null,correct:F.phase==='reveal'&&q?q.opts.indexOf(q.correct):null,res:F.phase==='reveal'?F.res:null};NET.send()};
+  const bar=(s,pct,txt)=>`<div style="display:grid;gap:4px;min-width:min(42vw,420px)"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${SIDES[s].i} ${SIDES[s].n}</span><span>${txt}</span></div><div style="height:22px;border-radius:999px;background:var(--line);overflow:hidden"><div style="height:100%;width:${pct}%;background:${SIDES[s].c};transition:width .6s"></div></div></div>`;
+  const scoreLine=()=>`<div class="vs" style="font-size:1.3em"><span class="side"><b style="color:${SIDES.m.c}">${F.score.m}</b> ${SIDES.m.i} ${SIDES.m.n}</span><span>ضد</span><span class="side">${SIDES.w.i} ${SIDES.w.n} <b style="color:${SIDES.w.c}">${F.score.w}</b></span></div>`;
+  const lobby=()=>{const k=counts();
+    stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,80px)">${SIDES.m.i} الرجال ضد الحريم ${SIDES.w.i}</h2>
+     <p class="lead">${FINALQ.length} سؤال. الكل يجاوب من تلفونه، وبعد كل سؤال الجهة اللي نسبة الصح فيها أعلى تاخذ النقطة.</p><p class="lead" style="color:var(--red);font-weight:800">⏱️ 15 ثانية لكل سؤال · 🚫 ممنوع الغش وممنوع تسألون الذكاء الاصطناعي</p>
+     ${NET.on?`<div class="vs"><span class="side">🧔 الرجال: <b>${k.m}</b> تلفون</span><span class="side">🧕 الحريم: <b>${k.w}</b> تلفون</span></div><p class="lead">التلفونات المتصلة يطلع فيها سؤال: رجال ولا حريم؟ اللي ما دخل يصوّر الباركود من زر «التلفونات».</p>`:'<p class="lead">بدون تلفونات: يرفعون إيدهم، وانت تختار من جاوب صح.</p>'}
+     <button class="btn primary xl" id="fgo">ابدأ التحدي</button></div>`;
+    $('fgo').onclick=()=>{F.qi=-1;next()}};
+  function next(){F.qi++;if(F.qi>=FINALQ.length)return end();const r=FINALQ[F.qi];
+    F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};F.ans=new Map();F.res=null;F.manual=false;F.phase='q';
+    draw();say(F.q.text);timerStart(15,'qt',reveal);sync()}
+  function draw(){if(!mine())return;const q=F.q,a=answered(),k=counts(),rv=F.phase==='reveal';
+    const live=NET.on&&(k.m+k.w)>0;
+    stage.innerHTML=`<div class="center" style="gap:clamp(10px,1.6vh,20px)">
+      ${scoreLine()}
+      <div class="row" style="font-weight:800"><span class="tag" style="background:var(--ink);color:#fff;border-radius:999px;padding:3px 16px">سؤال ${F.qi+1} من ${FINALQ.length}</span>${rv?'':'<span class="timer" id="qt"></span>'}</div>
+      <div class="qtext">${esc(q.text)}</div>
+      <div class="xopts" style="width:min(100%,1000px)">${q.opts.map((o,i)=>`<button class="btn ${rv?(o===q.correct?'yes':'no'):''}" data-i="${i}" disabled>${esc(o)}</button>`).join('')}</div>
+      ${rv?(F.res&&F.res.live?`<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">${bar('m',F.res.m.p,`${F.res.m.ok} من ${F.res.m.n} صح`)}${bar('w',F.res.w.p,`${F.res.w.ok} من ${F.res.w.n} صح`)}</div>`:'')
+         +`<h2 style="font-size:clamp(24px,3vw,46px)">${F.res&&F.res.win?(F.res.win==='tie'?'تعادل! نقطة للجهتين':F.res.win==='none'?'ولا حد جاوب صح':'النقطة لـ'+SIDES[F.res.win].n+' '+SIDES[F.res.win].i):''}</h2>`
+         +(F.res&&!F.res.win?`<div class="row"><span class="hint" style="width:100%">من جاوب صح؟</span><button class="btn" id="mm" style="border-color:${SIDES.m.c}">🧔 الرجال</button><button class="btn" id="mw" style="border-color:${SIDES.w.c}">🧕 الحريم</button><button class="btn" id="mb">الاثنين</button><button class="btn" id="mn">ولا حد</button></div>`:'')
+         +`<div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
+       :(live?`<div class="vs"><span class="side">🧔 جاوب ${a.m} من ${k.m}</span><span class="side">🧕 جاوب ${a.w} من ${k.w}</span></div>`:'<p class="lead">✋ يرفعون إيدهم ويجاوبون، وبعدين اضغط «أظهر الجواب»</p>')
+         +`<div class="row"><button class="btn primary xl" id="frev">أظهر الجواب</button><button class="btn" id="fagain">🔁 عيد السؤال</button></div>`}
+    </div>`;
+    if($('qt'))tDraw();
+    if($('frev'))$('frev').onclick=reveal;
+    if($('fagain'))$('fagain').onclick=()=>{timerStart(15,'qt',reveal);say(q.text,true)};
+    if($('fnext'))$('fnext').onclick=next;
+    const man=w=>{if(w==='m'||w==='b')F.score.m++;if(w==='w'||w==='b')F.score.w++;F.res.win=w==='b'?'tie':w==='n'?'none':w;if(w!=='n')bigOK();draw();sync()};
+    if($('mm')){$('mm').onclick=()=>man('m');$('mw').onclick=()=>man('w');$('mb').onclick=()=>man('b');$('mn').onclick=()=>man('n')}}
+  function reveal(){if(!mine()||F.phase!=='q')return;timerStop();hush();F.phase='reveal';
+    const r={m:{n:0,ok:0,p:0},w:{n:0,ok:0,p:0},live:false,win:null};const ci=F.q.opts.indexOf(F.q.correct);
+    NET.conns.forEach(c=>{if(!c.fside)return;r[c.fside].n++;if(F.ans.get(c)===ci)r[c.fside].ok++});
+    ['m','w'].forEach(s=>{r[s].p=r[s].n?Math.round(100*r[s].ok/r[s].n):0});
+    r.live=(r.m.n+r.w.n)>0&&F.ans.size>0;
+    if(r.live&&r.m.n&&r.w.n){if(r.m.p>r.w.p){r.win='m';F.score.m++}else if(r.w.p>r.m.p){r.win='w';F.score.w++}else{r.win='tie';F.score.m++;F.score.w++}
+      if(r.m.ok+r.w.ok>0)bigOK();else bigX()}
+    F.res=r;draw();sync()}
+  function end(){F.phase='end';timerStop();const m=F.score.m,w=F.score.w,win=m>w?'m':w>m?'w':'tie';
+    stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,84px)">${win==='tie'?'تعادل! 🤝':'الفوز لـ'+SIDES[win].n+' '+SIDES[win].i+' 🎉'}</h2>${scoreLine()}
+      <div class="row"><button class="btn primary xl" id="fp">التتويج</button><button class="btn" id="fh">رجوع للجولات</button></div></div>`;
+    $('fp').onclick=()=>go('podium');$('fh').onclick=()=>go('hub');sfx.win();burst();setTimeout(burst,700);NET.final={phase:'end',score:F.score,win,total:FINALQ.length};NET.send()}
+  NET.onFinal=()=>{if(!mine())return;if(F.phase==='lobby')lobby();else if(F.phase==='q')draw()};
+  NET.onFinalAns=(c,qi,i)=>{if(!mine()||F.phase!=='q'||qi!==F.qi||!c.fside||!(i>=0&&i<3)||F.ans.has(c))return;F.ans.set(c,i);sfx.flip();draw();
+    const k=counts(),a=answered();if(k.m+k.w>0&&a.m>=k.m&&a.w>=k.w)setTimeout(()=>{if(mine()&&F.phase==='q')reveal()},600)};
+  lobby();sync()},
+
 podium(){head('التتويج','الترتيب النهائي');showTurn(false);
   const r=[...S.teams].sort((a,b)=>b.score-a.score),top=r.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
   stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4.4vw,72px)">مبروك لـ${esc(r[0].name)}</h2>
@@ -755,7 +838,7 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
     ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
-function go(v){timerStop();if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go(v){timerStop();if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;

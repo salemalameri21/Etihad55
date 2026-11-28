@@ -119,8 +119,40 @@ function tx(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
 
 function pickTeam(id){my=id;store(id);tx({type:'join',team:id});wake();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}render()}
 
+const SKEY='e55-side-'+R;
+function getSide(){try{return localStorage.getItem(SKEY)}catch(e){return null}}
+function setSide(v){try{v?localStorage.setItem(SKEY,v):localStorage.removeItem(SKEY)}catch(e){}}
+let fAns={},fFlash='',sideT=0;
+const SD={m:{n:'الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'الحريم',i:'🧕',c:'#D6457F'}};
+function finalView(F){
+  const side=getSide();
+  if(side&&S.yside!==side&&Date.now()-sideT>800){sideT=Date.now();tx({type:'f-side',side})}
+  if(!side){$('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">🇦🇪</span><h1>التحدي الأخير<small>الرجال ضد الحريم</small></h1>';
+    status('اختر جهتك','go');
+    body(`<div class="big">انت مع؟</div><div class="teams"><button class="tb" data-s="m" style="--tc:${SD.m.c}"><i>${SD.m.i}</i>الرجال</button><button class="tb" data-s="w" style="--tc:${SD.w.c}"><i>${SD.w.i}</i>الحريم</button></div>`);
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSide(b.dataset.s);sideT=Date.now();tx({type:'f-side',side:b.dataset.s});wake();render()});return}
+  const s=SD[side];document.body.style.setProperty('--c',s.c);$('hd').style.setProperty('--c',s.c);
+  $('hd').innerHTML=`<span class="ic">${s.i}</span><h1>${s.n}<small>التحدي الأخير · ${F.score?F.score.m+' - '+F.score.w:''}</small></h1><button class="chg" id="chg">غيّر</button>`;
+  $('chg').onclick=()=>{setSide(null);tx({type:'f-side',side:null});render()};
+  if(F.phase==='lobby'){status('انتظروا… التحدي بيبدأ');return body(`<div class="big">${s.i} ${s.n}</div><div class="lead">أول ما يطلع السؤال، اختاروا الجواب من هنا</div>`)}
+  if(F.phase==='end'){const w=F.win;status(w==='tie'?'تعادل!':w===side?'فزتوا! 🎉':'خسرتوا المرة هذي',w===side?'ok':'');
+    if(fFlash!=='end'){fFlash='end';if(w===side){okS();flash(true)}}
+    return body(`<div class="big">${w==='tie'?'تعادل 🤝':'الفوز لـ'+SD[w].n+' '+SD[w].i}</div><div class="lead">${SD.m.n} ${F.score.m} - ${F.score.w} ${SD.w.n}</div>`)}
+  const q=F.q;if(!q)return;const mine=fAns[F.qi];
+  if(F.phase==='q'){
+    if(mine!=null){status('وصل جوابك ✓','ok');return body(`<div class="q"><div class="hint">سؤال ${F.qi+1} من ${F.total}</div><div class="qt">${esc(q.text)}</div>${q.opts.map((o,i)=>`<button class="opt ${i===mine?'yes':''}" disabled>${esc(o)}</button>`).join('')}</div><div class="lead" style="text-align:center">ننتظر الباقين…</div>`)}
+    status('اختاروا بسرعة! ⏱️ 15 ثانية','go');
+    body(`<div class="q"><div class="hint">سؤال ${F.qi+1} من ${F.total} · 🚫 ممنوع الغش</div><div class="qt">${esc(q.text)}</div>${q.opts.map((o,i)=>`<button class="opt" data-f="${i}">${esc(o)}</button>`).join('')}</div>`);
+    document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.f);fAns[F.qi]=i;tx({type:'f-ans',qi:F.qi,i});vib(40);render()});return}
+  if(F.phase==='reveal'){const ok=mine!=null&&mine===F.correct;const key='r'+F.qi;
+    if(fFlash!==key&&mine!=null){fFlash=key;ok?(okS(),vib(120),flash(true)):(badS(),vib([200,80,200]),flash(false))}
+    status(mine==null?'ما جاوبتوا هالسؤال':ok?'جواب صحيح ✓':'جواب خطأ ✕',mine==null?'':ok?'ok':'bad');
+    const r=F.res;
+    return body(`<div class="q"><div class="qt">${esc(q.text)}</div>${q.opts.map((o,i)=>`<button class="opt ${i===F.correct?'yes':(i===mine?'no':'')}" disabled>${esc(o)}</button>`).join('')}</div>${r&&r.live?`<div class="lead" style="text-align:center">${SD.m.i} ${r.m.p}% صح · ${SD.w.i} ${r.w.p}% صح</div>`:''}<div class="hint">انتظروا السؤال الجاي</div>`)}
+}
 function render(){
   if(!S){return}
+  if(S.final)return finalView(S.final);
   const t=S.teams.find(x=>x.id===my);
   if(!t){
     $('hd').style.setProperty('--c','#00732F');$('hd').innerHTML='<span class="ic">🇦🇪</span><h1>اختاروا فريقكم<small>عيد الاتحاد 55</small></h1>';
