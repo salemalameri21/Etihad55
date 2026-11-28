@@ -152,6 +152,10 @@ function render(){
     return body('<div class="res bad">✕</div><div class="lead">انتظروا السؤال الجاي</div>')}
   if(B&&B.queue.includes(my)){prevArm=false;pressed=false;const line=B.queue.filter(id=>!B.locked.includes(id));const n=line.indexOf(my)+1;
     status('ضغطتوا ✓ انتظروا دوركم');return body(`<div class="lead">ترتيبكم</div><div class="num">${n}</div><div class="lead">إذا الفريق اللي قبلكم غلط، الدور لكم</div>`)}
+  if(B&&B.owner!=null&&!B.armed&&!B.done&&!B.locked.includes(B.owner)){prevArm=false;pressed=false;
+    const ow=S.teams.find(x=>x.id===B.owner);
+    if(B.owner===my){status('دوركم!','ok');return body('<div class="mic">🎤</div><div class="big">دوركم تجاوبون</div><div class="lead">جاوبوا بصوت عالي</div>')}
+    status('انتظروا…');return body(`<div class="big">${esc(ow?ow.name:'')}</div><div class="lead">يجاوبون أول. إذا غلطوا، يطلع لكم الزر هنا</div>`)}
   if(B&&B.armed){
     if(!prevArm){prevArm=true;pressed=false;vib(80)}
     status('السؤال على الشاشة. اضغطوا إذا تعرفون الجواب!','go');

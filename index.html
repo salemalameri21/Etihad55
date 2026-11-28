@@ -529,7 +529,7 @@ const NET={on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:n
       else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
-    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null}:null,xo:this.xo}},
+    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo}},
   send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team}))}catch(e){}})},
   sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
@@ -555,55 +555,63 @@ function phonesModal(){if(!NET.on)return;
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
-function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,onDone}){
+function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone}){
   const o=opts?[...opts].sort(()=>Math.random()-.5):null;
   const tok={};
-  const B=(mode==='award'&&NET.live())?{armed:true,queue:[],locked:[],done:null}:null;
+  if(owner!=null&&!team(owner))owner=null;
+  if(mode!=='award')owner=null;
+  const B=(mode==='award'&&NET.live())?{armed:owner==null,queue:[],locked:[],done:null,owner:owner}:null;
+  const L=B?B.locked:[];let phase=owner!=null?'owner':'open',doneId=null;
+  const showBz=!!B||owner!=null;
   openM(`<button class="qx" id="qx" aria-label="سكّر السؤال بدون ما ينحسب">✕</button>
    <div class="qtop"><span class="tag">${tag}</span>${kid?'<span class="kid">الصغار يجاوبون أول</span>':''}${who?`<span>${who}</span>`:''}${B?'<span class="ph">📱 زر الأسرع شغّال</span>':''}<span class="pts">${pts} نقطة</span><span class="timer" id="qt"></span></div>
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
-   <div class="buzz" id="bz" ${B?'':'hidden'}></div>
+   <div class="buzz" id="bz" ${showBz?'':'hidden'}></div>
    <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
   ASKTOK=tok;NET.buzz=B;
   const live=()=>ASKTOK===tok;
   $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
-  const renderBuzz=()=>{if(!B||!live())return;const el=$('bz'),c=NET.cur(),t=c!=null?team(c):null;let h='';
-    if(B.done){const w=team(B.done);h=w?`<div class="bzcur" style="--c:${w.color}"><span class="bzav">${ic(w)}</span><span>${esc(w.name)}<br><small>جواب صحيح ✓ +${pts}</small></span></div>`:''}
-    else if(t){h=`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>ضغطوا أول، يجاوبون الحين</small></span></div>
-      <div class="row"><button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button></div>`}
-    else if(B.armed)h=`<div class="bzwait">📱 الأزرار مفتوحة. أول فريق يضغط يجاوب</div>`;
-    else if(B.locked.length)h=`<div class="bzwait">ما في فرق باقية. أظهر الجواب</div>`;
-    const rest=B.queue.filter(id=>!B.locked.includes(id)&&id!==c&&team(id));
-    if(!B.done&&rest.length)h+=`<div class="bzq">بعدهم:${rest.map((id,k)=>{const x=team(id);return `<span class="chip" style="--c:${x.color}"><i>${ic(x)}</i>${k+2}. ${esc(x.name)}</span>`}).join('')}</div>`;
-    const lk=B.locked.filter(id=>team(id));
-    if(!B.done&&lk.length)h+=`<div class="bzq">جاوبوا غلط:${lk.map(id=>{const x=team(id);return `<span class="chip dim" style="--c:${x.color}"><i>${ic(x)}</i>${esc(x.name)}</span>`}).join('')}</div>`;
+  const big1=(t,sub)=>`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>${sub}</small></span></div>`;
+  const lockedHTML=()=>{const lk=L.filter(id=>team(id));return lk.length?`<div class="bzq">جاوبوا غلط:${lk.map(id=>{const x=team(id);return `<span class="chip dim" style="--c:${x.color}"><i>${ic(x)}</i>${esc(x.name)}</span>`}).join('')}</div>`:''};
+  const curId=()=>phase==='owner'?owner:(B?NET.cur():null);
+  const render=()=>{if(!showBz||!live())return;const el=$('bz');let h='';
+    if(doneId!=null){const w=team(doneId);h=w?big1(w,'جواب صحيح ✓ +'+pts):''}
+    else if(phase==='owner'){const t=team(owner);h=big1(t,'دورهم، يجاوبون أول')+`<div class="row"><button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button></div>`}
+    else if(B){const c=NET.cur(),t=c!=null?team(c):null;
+      if(t)h=big1(t,'ضغطوا أول، يجاوبون الحين')+`<div class="row"><button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button></div>`;
+      else if(B.armed)h=`<div class="bzwait">${owner!=null?'✋ الفرصة للباقين. ':''}📱 أول فريق يضغط الزر يجاوب</div>`;
+      else if(L.length)h=`<div class="bzwait">ما في فرق باقية. أظهر الجواب</div>`;
+      const rest=B.queue.filter(id=>!L.includes(id)&&id!==c&&team(id));
+      if(rest.length)h+=`<div class="bzq">بعدهم:${rest.map((id,k)=>{const x=team(id);return `<span class="chip" style="--c:${x.color}"><i>${ic(x)}</i>${k+2}. ${esc(x.name)}</span>`}).join('')}</div>`}
+    else{h=`<div class="bzwait">✋ الفرصة للباقين: اللي يرفع إيده أول يجاوب. إذا جاوب صح اضغط اسم فريقه</div><div class="row" id="opn">${chips(L)}</div>`}
+    if(doneId==null)h+=lockedHTML();
     el.innerHTML=h;
-    if($('bzy'))$('bzy').onclick=()=>win(NET.cur());
-    if($('bzn'))$('bzn').onclick=miss};
-  const win=id=>{if(!live()||!B||B.done||id==null||!team(id))return;timerStop();hush();B.done=id;B.armed=false;$('qa').hidden=false;markOpts();
-    $('qact').innerHTML='';addScore(id,pts,true);bigOK();renderBuzz();NET.send();
+    if($('bzy'))$('bzy').onclick=()=>win(curId());
+    if($('bzn'))$('bzn').onclick=wrongCur;
+    if($('opn'))onChips($('opn'),id=>win(id))};
+  const win=id=>{if(!live()||doneId!=null||id==null||!team(id))return;doneId=id;timerStop();hush();if(B){B.done=id;B.armed=false}
+    $('qa').hidden=false;markOpts();$('qact').innerHTML='';addScore(id,pts,true);bigOK();render();NET.send();
     setTimeout(()=>{if(live()){closeM();onDone(id)}},2600)};
-  const miss=()=>{if(!live()||!B||B.done)return;const c=NET.cur();if(c==null)return;bigX();B.locked.push(c);
-    const n=NET.cur();
-    if(n!=null)setTimeout(()=>{if(live())sfx.buzz()},700);
-    else if(S.teams.every(t=>B.locked.includes(t.id))){B.armed=false}
-    else timerStart(15,'qt');
-    renderBuzz();NET.send()};
-  if(B){NET.onBuzz=id=>{if(!live()||!B.armed||B.done)return;if(B.queue.includes(id)||B.locked.includes(id))return;
-      const had=NET.cur();B.queue.push(id);if(had==null){timerStop();sfx.buzz()}else sfx.flip();renderBuzz();NET.send()};
-    renderBuzz();NET.send()}
+  const allLocked=()=>S.teams.every(t=>L.includes(t.id));
+  const wrongCur=()=>{if(!live()||doneId!=null)return;const c=curId();if(c==null)return;bigX();L.push(c);
+    if(phase==='owner'){phase='open';if(B)B.armed=!allLocked();if(!allLocked())timerStart(15,'qt')}
+    else{const n=NET.cur();if(n!=null)setTimeout(()=>{if(live())sfx.buzz()},700);else if(allLocked())B.armed=false;else timerStart(15,'qt')}
+    render();NET.send()};
+  if(B)NET.onBuzz=id=>{if(!live()||!B.armed||doneId!=null||phase==='owner')return;if(B.queue.includes(id)||L.includes(id))return;
+      const had=NET.cur();B.queue.push(id);if(had==null){timerStop();sfx.buzz()}else sfx.flip();render();NET.send()};
+  render();if(B)NET.send();
   const reveal=()=>{timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;$('bz').hidden=true;const act=$('qact');markOpts();
     if(mode==='judge'){act.innerHTML=`<button class="btn good xl" id="jy">جواب صحيح</button><button class="btn dark xl" id="jn">جواب خطأ</button>`;
       $('jy').onclick=()=>{closeM();bigOK();onDone(true)};$('jn').onclick=()=>{closeM();bigX();onDone(false)}}
     else{act.innerHTML=`<span class="hint" style="width:100%">من جاوب صح؟</span>${chips()}<button class="btn" id="none">ما حد جاوب</button>`;
       onChips(act,id=>{closeM();addScore(id,pts,true);bigOK();onDone(id)});$('none').onclick=()=>{closeM();onDone(null)};act.insertAdjacentHTML('beforeend','<button class="btn" id="skip2">تخطّي ورجّع السؤال للوحة</button>');$('skip2').onclick=closeM}};
   $('rev').onclick=reveal;
-  $('wrong').onclick=()=>{if(B&&NET.cur()!=null)miss();else bigX()};
-  if(o)$('qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=B?NET.cur():null;
+  $('wrong').onclick=()=>{if(curId()!=null)wrongCur();else bigX()};
+  if(o)$('qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=curId();
     if(b.dataset.o===a){if(c!=null)win(c);else{bigOK();reveal()}}
-    else{b.disabled=true;b.classList.add('no');if(c!=null)miss();else bigX()}})}
+    else{b.disabled=true;b.classList.add('no');if(c!=null)wrongCur();else bigX()}})}
 function drawQuick(){const u=S.used.quick=S.used.quick||[];if(u.length>=QUICK.length)u.length=0;
   let i;do{i=Math.floor(Math.random()*QUICK.length)}while(u.includes(i));u.push(i);save();return QUICK[i]}
 
@@ -631,13 +639,13 @@ hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.
   stage.innerHTML=`<div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="min">${r.t} دقيقة</span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>`;
   stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v))},
 
-board(){head('لوحة التحدي','الفريق صاحب الدور يختار السؤال، وأي فريق يقدر يجاوب');showTurn();
+board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
   const u=S.used.board=S.used.board||{};
   let h='<div class="scroll"><div class="board">'+BOARD.map(c=>`<div class="cat">${c.c}</div>`).join('');
   for(let r=0;r<5;r++)BOARD.forEach((c,ci)=>{h+=`<button class="cell ${u[ci+'-'+r]?'used':''}" data-c="${ci}" data-r="${r}">${(r+1)*100}</button>`});
   stage.innerHTML=h+'</div></div>';
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,r=+b.dataset.r,it=BOARD[c].q[r];
-    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()}})})},
+    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()}})})},
 
 xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لكل فريق');showTurn(false);
   const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null};
