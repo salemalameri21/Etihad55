@@ -563,10 +563,10 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,onDone}){
    <div class="qtop"><span class="tag">${tag}</span>${kid?'<span class="kid">الصغار يجاوبون أول</span>':''}${who?`<span>${who}</span>`:''}${B?'<span class="ph">📱 زر الأسرع شغّال</span>':''}<span class="pts">${pts} نقطة</span><span class="timer" id="qt"></span></div>
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
    <div class="buzz" id="bz" ${B?'':'hidden'}></div>
-   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="skip">تخطّي السؤال</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
+   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
   ASKTOK=tok;NET.buzz=B;
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=closeM;if(!big){$('rd').onclick=()=>say(q,true);say(q)}
+  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
   const renderBuzz=()=>{if(!B||!live())return;const el=$('bz'),c=NET.cur(),t=c!=null?team(c):null;let h='';
@@ -658,12 +658,14 @@ xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لك
      ${g.over?`<h2 style="font-size:2em">${g.msg}</h2><div class="row"><button class="btn primary" id="again">مواجهة جديدة</button><button class="btn" id="back">رجوع للجولات</button></div>`:`<p class="lead">${NET.count(g.p[g.cur])?'اختاروا الخانة من تلفونكم، أو قولوا رقمها.':'قولوا رقم الخانة من مكانكم، وإذا جاوبتوا صح تنحط علامتكم فيها.'}</p>`}</div>`;
     if(g.over){$('again').onclick=()=>V.xo();$('back').onclick=()=>go('hub');return}
     stage.querySelectorAll('.xo button').forEach(btn=>btn.onclick=()=>tryPick(+btn.dataset.i))};
-  const qhtml=()=>{const q=g.q,me=tm(g.p[q.side]);return `<div class="qtop"><span class="tag" style="background:${q.side?'var(--green)':'var(--red)'}">${L(q.side)} · ${ic(me)} ${esc(me.name)}</span><span>خانة ${q.cell+1}</span><span class="pts">300 نقطة للفوز</span><span class="timer" id="qt">${T.left}</span></div>
+  const qhtml=()=>{const q=g.q,me=tm(g.p[q.side]);return `${q.result?'':'<button class="qx" id="xqx" aria-label="إلغاء السؤال">✕</button>'}<div class="qtop"><span class="tag" style="background:${q.side?'var(--green)':'var(--red)'}">${L(q.side)} · ${ic(me)} ${esc(me.name)}</span><span>خانة ${q.cell+1}</span><span class="pts">300 نقطة للفوز</span><span class="timer" id="qt">${T.left}</span></div>
      <div class="qtext">${esc(q.text)}</div>
      <div class="xopts" id="xq">${q.opts.map((x,i)=>`<button class="btn ${q.result?(x===q.correct?'yes':(i===q.picked?'no':'')):''}" data-i="${i}" ${q.result?'disabled':''}>${esc(x)}</button>`).join('')}</div>
-     <div class="hint">${q.result?(q.result==='ok'?'جواب صحيح! تنحط العلامة':'جواب خطأ، الدور ينتقل'):(NET.count(g.p[q.side])?'جاوبوا من تلفونكم، أو قولوا الجواب':'قولوا الجواب واضغطوه هنا')}</div>`};
+     <div class="hint">${q.result?(q.result==='ok'?'جواب صحيح! تنحط العلامة':'جواب خطأ، الدور ينتقل'):(NET.count(g.p[q.side])?'جاوبوا من تلفونكم، أو قولوا الجواب':'قولوا الجواب واضغطوه هنا')}</div>${q.result?'':'<div class="row"><button class="btn" id="xagain">🔁 عيد السؤال</button></div>'}`};
   const showQ=()=>{if(!mine())return;if(!modal.classList.contains('on'))openM(qhtml());else modal.firstElementChild.innerHTML=qhtml();
-    modal.querySelectorAll('#xq button').forEach(b=>b.onclick=()=>answer(+b.dataset.i))};
+    modal.querySelectorAll('#xq button').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+    if($('xqx'))$('xqx').onclick=()=>{if(!g.q||g.q.result)return;timerStop();closeM();g.q=null;draw();sync()};
+    if($('xagain'))$('xagain').onclick=()=>{if(!g.q||g.q.result)return;timerStart(20,'qt',()=>answer(-1));say(g.q.text,true)}};
   function tryPick(cell){if(!mine()||g.over||g.q||!(cell>=0&&cell<9)||g.cells[cell]!==null||g.p.length<2)return;
     const q=drawQ();g.q={text:q[0],correct:q[1],opts:q.slice(1).sort(()=>Math.random()-.5),side:g.cur,cell,picked:null,result:null};
     sfx.flip();T.left=20;showQ();say(q[0]);timerStart(20,'qt',()=>answer(-1));sync()}
@@ -724,8 +726,9 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
   const ready=()=>{stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">جاهزين يا ${esc(tm.name)}؟</h2><p class="lead">جاوبوا على أكبر عدد من الأسئلة. إذا ما عرفتوا قولوا «تخطي».</p><button class="btn primary xl" id="sgo">ابدأ الوقت</button></div>`;
     $('sgo').onclick=()=>{timerStart(60,'spt',end);next()}};
   const next=()=>{q=drawQuick();stage.innerHTML=`<div class="center"><div class="bigtimer" id="spt">${T.left}</div><div class="spq">${q[0]}</div><div class="spa" id="spa"></div>
-     <div class="row"><button class="btn good xl" id="sy">صح</button><button class="btn dark xl" id="sk">تخطي</button><button class="btn" id="sa">الجواب</button></div><p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p></div>`;tDraw();
-    $('sy').onclick=()=>{n++;addScore(tm.id,100);next()};$('sk').onclick=next;$('sa').onclick=()=>{$('spa').textContent=q[1]}};
+     <div class="row"><button class="btn good xl" id="sy">✓ صح</button><button class="btn dark xl" id="sw">✕ خطأ</button><button class="btn" id="sk">تخطي</button><button class="btn" id="sa">الجواب</button></div><p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p></div>`;tDraw();
+    $('sy').onclick=()=>{n++;addScore(tm.id,100);next()};$('sk').onclick=next;
+    $('sw').onclick=()=>{bigX();$('spa').textContent=q[1];['sy','sw','sk'].forEach(id=>$(id).disabled=true);setTimeout(()=>{if(T.id!==null&&S.view==='speed')next()},1300)};$('sa').onclick=()=>{$('spa').textContent=q[1]}};
   const end=()=>{spDone.push(tm.id);stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">${n} إجابة صحيحة</h2><p class="lead">${esc(tm.name)} كسبوا ${n*100} نقطة في هالجولة.</p><button class="btn primary xl" id="sn">الفريق التالي</button></div>`;$('sn').onclick=pick};
   pick()},
 
