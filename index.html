@@ -152,6 +152,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .hint{color:var(--mute);font-size:.85em;font-weight:500}
 
 /* إضافات */
+.avbtn{flex:none;border-radius:50%}.avbtn i{font-style:normal;width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:1.1em;overflow:hidden}
+.avbtn:hover i{box-shadow:0 0 0 3px var(--gold)}
+.iconpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.iconpick button{border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 4px;display:grid;gap:2px;justify-items:center}
+.iconpick button span{font-size:clamp(36px,4vw,56px);line-height:1.1}.iconpick button small{font-weight:800;color:var(--mute)}
+.iconpick button:hover,.iconpick button.on{border-color:var(--gold);background:#FFF4D6}
 img.av{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-block}
 i>img.av,.sci>img.av{width:100%;height:100%}
 .pod .ic img.av,.bigav img.av{width:1.8em;height:1.8em;border:4px solid var(--c,var(--ink))}
@@ -457,6 +463,7 @@ const ROUNDS=[
 ];
 const COLORS=['#00843D','#C9962B','#1F6FB5','#8E44AD','#E67E22','#16A5A5','#D6457F','#7A5C3E','#5B6B7A','#B5341F'];
 const ICONS=['🦅','🐪','🌴','⛵','🐎','☕','🕌','🌙','⭐','🏜️'];
+const PICK=[['🦅','صقر'],['🐪','جمل'],['🐎','حصان'],['🌴','نخلة'],['⛵','سفينة'],['☕','دلّة'],['🕌','مسجد'],['🌙','هلال'],['⭐','نجمة'],['🏜️','صحرا'],['🐟','سمكة'],['🦌','غزال']];
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 
 /* ============ الحالة ============ */
@@ -649,12 +656,18 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
    <label class="fam" for="fam">عائلة<input id="fam" placeholder="اسم العائلة (اختياري)" value="${esc(S.family)}"></label>
    <div class="tlist" id="tl"></div>
    ${NET.on?'<p class="lead">بعد ما تخلص الأسامي، اضغط «التلفونات» في الشريط الأحمر وخلّ الفرق تصوّر الباركود.</p>':''}<div class="row" style="justify-content:flex-start"><button class="btn" id="addT">أضف فريق</button><button class="btn primary xl" id="go">ابدأ المسابقة</button></div></div>`;
-  const draw=()=>{$('tl').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="--c:${t.color}"><label title="اختر صورة للفريق"><i>${ic(t)}</i><input type="file" accept="image/*" id="tf${t.id}" aria-label="صورة الفريق ${i+1}"></label><div class="tnm"><small>${tlabel(t)}</small><input id="tn${t.id}" value="${t.name===tlabel(t)?"":esc(t.name)}" placeholder="اكتب اسم الأسرة" aria-label="اسم ${tlabel(t)}"></div><button data-del="${t.id}">حذف</button></div>`).join('');
+  const draw=()=>{$('tl').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="--c:${t.color}"><button class="avbtn" data-av="${t.id}" title="اختر شعار أو صورة"><i>${ic(t)}</i></button><input type="file" accept="image/*" id="tf${t.id}" hidden aria-label="صورة الفريق ${i+1}"><div class="tnm"><small>${tlabel(t)}</small><input id="tn${t.id}" value="${t.name===tlabel(t)?"":esc(t.name)}" placeholder="اكتب اسم الأسرة" aria-label="اسم ${tlabel(t)}"></div><button data-del="${t.id}">حذف</button></div>`).join('');
     S.teams.forEach(t=>{$('tn'+t.id).oninput=e=>{t.name=e.target.value.trim()?e.target.value:tlabel(t);save();renderScores()};
       $('tf'+t.id).onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
         im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=220;
           c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,220,220);t.img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);save();draw();renderScores()};
         im.onerror=()=>URL.revokeObjectURL(u);im.src=u}});
+    $('tl').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const t=team(+b.dataset.av);if(!t)return;
+      openM(`<h2 style="font-size:clamp(26px,3vw,44px)">اختر شعار ${esc(tlabel(t))}</h2>
+        <div class="iconpick">${PICK.map(([e,n])=>`<button data-e="${e}" class="${!t.img&&t.icon===e?'on':''}"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
+        <div class="row"><button class="btn primary" id="avph">📷 صورة من الجهاز</button><button class="btn" id="avx">إلغاء</button></div>`);
+      modal.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{t.icon=x.dataset.e;t.img=null;save();closeM();draw();renderScores()});
+      $('avph').onclick=()=>{closeM();$('tf'+t.id).click()};$('avx').onclick=closeM});
     $('tl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(S.teams.length<=2)return;S.teams=S.teams.filter(t=>t.id!=b.dataset.del);S.turn=0;save();draw();renderScores()})};
   draw();$('fam').oninput=e=>{S.family=e.target.value;save()};
   $('addT').onclick=()=>{if(S.teams.length>=10)return;S.teams.push(newTeam());save();draw();renderScores()};
