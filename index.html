@@ -19,7 +19,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font-family:var(--body);background:var(--paper);color:var(--ink);display:grid;
-  grid-template-columns:var(--rail) 1fr;grid-template-rows:auto 1fr auto;overflow:hidden;font-size:clamp(15px,1.25vw,22px)}
+  grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr auto;overflow:hidden;font-size:clamp(15px,1.25vw,22px)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:balance}
@@ -203,15 +203,18 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 
 @media (max-width:720px){
-  body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}
-  .rail{grid-row:1;grid-column:1;flex-direction:row;padding:8px 12px}
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}
+  .rail{grid-row:1;grid-column:1;flex-direction:row;padding:8px 12px;min-width:0;overflow-x:auto}
   .brand{display:flex;align-items:center;gap:8px}.brand b{font-size:34px;margin:0}
   .rail nav{flex-direction:row;margin:0 auto 0 0;width:auto;margin-inline-start:auto}
-  .rail nav button{padding:7px 9px;width:auto}
+  .rail nav button{padding:7px 9px;width:auto;flex:none;white-space:nowrap}
+  .rail nav{flex-wrap:nowrap;min-width:0}
+  .brand{flex:none}
+  .top h1{font-size:22px}
   .top,#stage,#scores{grid-column:1}
   .tiles{grid-template-columns:repeat(4,1fr)}
   #scores{flex-wrap:wrap;overflow-x:visible;overflow-y:auto;max-height:34vh}
-  .sc{flex:1 0 30%}
+  .sc{flex:1 0 42%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
