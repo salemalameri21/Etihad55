@@ -56,6 +56,9 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 .mic{font-size:90px;line-height:1;animation:breathe 1s infinite}
 .num{font-family:var(--display);font-size:120px;line-height:1;color:var(--c)}
 .hint{color:var(--mute);font-weight:600;font-size:14px;text-align:center}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;font-family:var(--display);font-size:60vw;color:#fff;animation:fl 1.1s forwards}
+.flash.ok{background:rgba(0,115,47,.92)}.flash.bad{background:rgba(200,12,34,.92)}
+@keyframes fl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -81,6 +84,7 @@ function tone(f,d=.15,type='sine',v=.15,w=0){try{AC=AC||new (window.AudioContext
 const buzzS=()=>{tone(330,.1,'square',.12);tone(495,.2,'square',.12,.08)};
 const okS=()=>{tone(523,.12);tone(659,.12,'sine',.15,.1);tone(784,.3,'sine',.15,.2)};
 const badS=()=>tone(196,.4,'sawtooth',.1);
+function flash(ok){const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');f.textContent=ok?'✓':'✕';document.body.appendChild(f);setTimeout(()=>f.remove(),1150)}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let wl=null;
 function wake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{})}catch(e){}}
@@ -141,10 +145,10 @@ function render(){
     if(lastRes!=='cur'+B.queue.join()){lastRes='cur'+B.queue.join();buzzS();vib([100,50,100,50,200])}
     return body(`<div class="mic">🎤</div><div class="big">جاوبوا بصوت عالي</div><div class="lead">المقدّم يقرر إذا الجواب صح</div>`)}
   if(B&&B.done){prevArm=false;pressed=false;const w=S.teams.find(x=>x.id===B.done);
-    if(B.done===my){status('جواب صحيح ✓','ok');if(lastRes!=='win'+B.queue.join()){lastRes='win'+B.queue.join();okS();vib(150)}return body('<div class="res ok">✓ صح</div><div class="big">كفو عليكم!</div>')}
+    if(B.done===my){status('جواب صحيح ✓','ok');if(lastRes!=='win'+B.queue.join()){lastRes='win'+B.queue.join();okS();vib(150);flash(true)}return body('<div class="res ok">✓ صح</div><div class="big">كفو عليكم!</div>')}
     status('انتظروا السؤال الجاي');return body(`<div class="big">${esc(w?w.name:'')}</div><div class="lead">جاوبوا صح هالمرة</div>`)}
   if(B&&B.locked.includes(my)){prevArm=false;pressed=false;status('جاوبتوا غلط هالسؤال','bad');
-    if(lastRes!=='lk'+B.queue.join()){lastRes='lk'+B.queue.join();badS();vib([200,80,200])}
+    if(lastRes!=='lk'+B.queue.join()){lastRes='lk'+B.queue.join();badS();vib([200,80,200]);flash(false)}
     return body('<div class="res bad">✕</div><div class="lead">انتظروا السؤال الجاي</div>')}
   if(B&&B.queue.includes(my)){prevArm=false;pressed=false;const line=B.queue.filter(id=>!B.locked.includes(id));const n=line.indexOf(my)+1;
     status('ضغطتوا ✓ انتظروا دوركم');return body(`<div class="lead">ترتيبكم</div><div class="num">${n}</div><div class="lead">إذا الفريق اللي قبلكم غلط، الدور لكم</div>`)}
@@ -174,7 +178,7 @@ function xoView(X){
   else if(!q)status('انتظروا دوركم…');
   if(q){
     const key=q.cell+':'+q.result;
-    if(q.result&&q.side===side&&lastRes!==key){lastRes=key;q.result==='ok'?(okS(),vib(120)):(badS(),vib([200,80,200]))}
+    if(q.result&&q.side===side&&lastRes!==key){lastRes=key;q.result==='ok'?(okS(),vib(120),flash(true)):(badS(),vib([200,80,200]),flash(false))}
     h+=`<div class="q"><div class="hint">خانة ${Number(q.cell)+1}</div><div class="qt">${esc(q.text)}</div>
       ${q.opts.map((o,i)=>`<button class="opt ${q.result?(o===q.correct?'yes':(i===q.picked?'no':'')):''}" data-i="${i}" ${q.side!==side||q.result?'disabled':''}>${esc(o)}</button>`).join('')}
       ${q.result?`<div class="res ${q.result==='ok'?'ok':'bad'}">${q.result==='ok'?'✓ صح':'✕ خطأ'}</div>`:''}</div>`}
