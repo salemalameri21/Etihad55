@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>العب · عيد الاتحاد 55</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D8102A; --green:#00732F; --ink:#141414; --paper:#FBFAF6; --gold:#D9A21B; --line:#DFDAD0; --mute:#6B665E;
+  --display:'Lalezar','Tajawal','Segoe UI',Tahoma,sans-serif; --body:'Tajawal','Dubai','Segoe UI',Tahoma,sans-serif;
+  --c:var(--ink); color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.flag{height:8px;flex:none;background:linear-gradient(90deg,var(--ink) 0 25%,#fff 25% 50%,var(--green) 50% 75%,var(--red) 75%)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#fff;background:var(--c);padding-top:max(12px,env(safe-area-inset-top))}
+header .ic{font-size:40px;line-height:1}
+header h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.1;flex:1;min-width:0;overflow-wrap:anywhere}
+header small{display:block;font-family:var(--body);font-size:13px;font-weight:700;opacity:.85}
+header .chg{font-size:13px;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;flex:none}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.st{text-align:center;font-weight:800;font-size:20px;border-radius:14px;padding:12px;background:#fff;border:2px solid var(--line)}
+.st.go{background:var(--gold);border-color:var(--gold)}
+.st.ok{background:var(--green);border-color:var(--green);color:#fff}
+.st.bad{background:#fff;border-color:var(--red);color:var(--red)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.big{font-family:var(--display);font-size:46px;line-height:1.15}
+.lead{color:var(--mute);font-weight:600;font-size:17px;max-width:30ch}
+.teams{display:grid;gap:10px;width:100%}
+.tb{display:flex;align-items:center;gap:12px;border:3px solid var(--tc);border-radius:16px;padding:12px 14px;background:#fff;font-weight:800;font-size:22px;text-align:start}
+.tb i{font-style:normal;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--tc);font-size:26px;flex:none}
+.tb:active{background:var(--tc);color:#fff}
+.buzz{width:min(78vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff4d62,var(--red) 60%,#9b0b1d);color:#fff;font-family:var(--display);font-size:64px;
+  box-shadow:0 12px 0 #7a0816,0 18px 30px rgba(0,0,0,.3);transition:transform .06s,box-shadow .06s;animation:breathe 1.4s infinite}
+.buzz:active{transform:translateY(10px);box-shadow:0 2px 0 #7a0816,0 4px 10px rgba(0,0,0,.3)}
+.buzz:disabled{animation:none;filter:grayscale(.6);opacity:.7}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,400px);margin:0 auto}
+.board button{aspect-ratio:1;background:#fff;border:3px solid var(--ink);border-radius:14px;font-family:var(--display);font-size:min(15vw,72px);line-height:1}
+.board button small{font-family:var(--body);font-weight:800;font-size:.32em;color:#cfc8ba}
+.board button.X{color:var(--red)}.board button.O{color:var(--green)}
+.board button.win{background:#FFF4D6;border-color:var(--gold)}
+.board button:not(:disabled):active{background:var(--gold)}
+.q{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;display:grid;gap:10px;text-align:center}
+.q .qt{font-weight:800;font-size:22px;line-height:1.4}
+.opt{border:3px solid var(--ink);border-radius:14px;padding:.55em;font-weight:800;font-size:22px;background:#fff}
+.opt.yes{background:var(--green);border-color:var(--green);color:#fff}
+.opt.no{background:#eee;border-color:var(--line);color:var(--mute);text-decoration:line-through}
+.res{font-family:var(--display);font-size:52px}
+.res.ok{color:var(--green)}.res.bad{color:var(--red)}
+.mic{font-size:90px;line-height:1;animation:breathe 1s infinite}
+.num{font-family:var(--display);font-size:120px;line-height:1;color:var(--c)}
+.hint{color:var(--mute);font-weight:600;font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<header id="hd"><span class="ic">🇦🇪</span><h1>عيد الاتحاد 55<small>مسابقة العائلة</small></h1></header>
+<main id="main"><div class="st" id="st">نتصل بالشاشة…</div><div class="center" id="body"><div class="lead">لحظة…</div></div></main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const R=(new URLSearchParams(location.search).get('r')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
+const KEY='e55-team-'+R;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okColor=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#141414';
+function load(){try{const v=localStorage.getItem(KEY);return v?Number(v):null}catch(e){return null}}
+function store(v){try{v==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,String(v))}catch(e){}}
+let my=load(),S=null,peer=null,conn=null,retry=null,pressed=false,pressT=null,prevArm=false,prevTurn=false,lastRes='',online=false;
+
+/* صوت بسيط */
+let AC;
+function tone(f,d=.15,type='sine',v=.15,w=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const buzzS=()=>{tone(330,.1,'square',.12);tone(495,.2,'square',.12,.08)};
+const okS=()=>{tone(523,.12);tone(659,.12,'sine',.15,.1);tone(784,.3,'sine',.15,.2)};
+const badS=()=>tone(196,.4,'sawtooth',.1);
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let wl=null;
+function wake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(!online)connect()}});
+
+function status(t,cls){const el=$('st');el.textContent=t;el.className='st'+(cls?' '+cls:'')}
+function body(h){$('body').innerHTML=h}
+
+if(!R){status('الرابط ناقص. صوّروا الباركود من الشاشة مرة ثانية','bad');body('')}
+else if(!window.Peer){status('ما قدرنا نحمّل اللعبة. تأكدوا من النت وحدّثوا الصفحة','bad');body('')}
+else connect();
+
+function again(t){online=false;status(t,'bad');if(retry)return;retry=setTimeout(()=>{retry=null;connect()},2500)}
+function connect(){
+  if(retry){clearTimeout(retry);retry=null}
+  try{peer&&peer.destroy()}catch(e){}
+  const p=peer=new Peer({debug:0});
+  p.on('open',()=>{if(p!==peer)return;
+    const c=conn=p.connect('etihad55-'+R,{reliable:true});
+    c.on('open',()=>{if(c!==conn)return;online=true;tx({type:'join',team:my});render()});
+    c.on('data',d=>{if(c!==conn)return;if(d&&d.type==='st'){S=d;heal();render()}});
+    c.on('close',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')});
+    c.on('error',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')})});
+  p.on('error',e=>{if(p!==peer)return;again(e.type==='peer-unavailable'?'الشاشة مب جاهزة… نحاول مرة ثانية':'في مشكلة في النت… نحاول مرة ثانية')});
+  p.on('disconnected',()=>{if(p!==peer)return;if(!online)again('نحاول نتصل…')});
+}
+let healT=0;
+function heal(){/* الشاشة لازم تعرف فريقنا؛ إذا ما وصلها، نعيد نرسله */
+  const want=(S.teams.some(x=>x.id===my))?my:null;
+  if((S.you??null)!==want&&Date.now()-healT>800){healT=Date.now();tx({type:'join',team:want})}}
+function tx(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
+
+function pickTeam(id){my=id;store(id);tx({type:'join',team:id});wake();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}render()}
+
+function render(){
+  if(!S){return}
+  const t=S.teams.find(x=>x.id===my);
+  if(!t){
+    $('hd').style.setProperty('--c','#00732F');$('hd').innerHTML='<span class="ic">🇦🇪</span><h1>اختاروا فريقكم<small>عيد الاتحاد 55</small></h1>';
+    status(online?'متصلين ✓':'نتصل…',online?'ok':'');
+    body(`<div class="teams">${S.teams.map(x=>`<button class="tb" data-id="${Number(x.id)}" style="--tc:${okColor(x.color)}"><i>${esc(x.icon)}</i>${esc(x.name)}</button>`).join('')}</div>`);
+    document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>pickTeam(Number(b.dataset.id)));
+    return}
+  $('hd').style.setProperty('--c',okColor(t.color));
+  $('hd').innerHTML=`<span class="ic">${esc(t.icon)}</span><h1>${esc(t.name)}<small>عيد الاتحاد 55</small></h1><button class="chg" id="chg">غيّر الفريق</button>`;
+  $('chg').onclick=()=>{my=null;store(null);tx({type:'join',team:null});render()};
+  document.body.style.setProperty('--c',okColor(t.color));
+
+  const X=S.xo;
+  if(X&&(X.players.X===my||X.players.O===my)){prevArm=false;return xoView(X)}
+  prevTurn=false;
+  if(X){const a=S.teams.find(x=>x.id===X.players.X),b=S.teams.find(x=>x.id===X.players.O);
+    status('مباراة إكس-أو على الشاشة');
+    body(`<div class="lead">${esc(a?a.name:'')} ضد ${esc(b?b.name:'')}</div>${boardHTML(X,false)}<div class="hint">تابعوا على الشاشة الكبيرة</div>`);prevArm=false;return}
+
+  const B=S.buzz;
+  if(B&&!B.done&&B.cur===my){prevArm=false;pressed=false;status('ضغطتوا أول!','ok');
+    if(lastRes!=='cur'+B.queue.join()){lastRes='cur'+B.queue.join();buzzS();vib([100,50,100,50,200])}
+    return body(`<div class="mic">🎤</div><div class="big">جاوبوا بصوت عالي</div><div class="lead">المقدّم يقرر إذا الجواب صح</div>`)}
+  if(B&&B.done){prevArm=false;pressed=false;const w=S.teams.find(x=>x.id===B.done);
+    if(B.done===my){status('جواب صحيح ✓','ok');if(lastRes!=='win'+B.queue.join()){lastRes='win'+B.queue.join();okS();vib(150)}return body('<div class="res ok">✓ صح</div><div class="big">كفو عليكم!</div>')}
+    status('انتظروا السؤال الجاي');return body(`<div class="big">${esc(w?w.name:'')}</div><div class="lead">جاوبوا صح هالمرة</div>`)}
+  if(B&&B.locked.includes(my)){prevArm=false;pressed=false;status('جاوبتوا غلط هالسؤال','bad');
+    if(lastRes!=='lk'+B.queue.join()){lastRes='lk'+B.queue.join();badS();vib([200,80,200])}
+    return body('<div class="res bad">✕</div><div class="lead">انتظروا السؤال الجاي</div>')}
+  if(B&&B.queue.includes(my)){prevArm=false;pressed=false;const line=B.queue.filter(id=>!B.locked.includes(id));const n=line.indexOf(my)+1;
+    status('ضغطتوا ✓ انتظروا دوركم');return body(`<div class="lead">ترتيبكم</div><div class="num">${n}</div><div class="lead">إذا الفريق اللي قبلكم غلط، الدور لكم</div>`)}
+  if(B&&B.armed){
+    if(!prevArm){prevArm=true;pressed=false;vib(80)}
+    status('السؤال على الشاشة. اضغطوا إذا تعرفون الجواب!','go');
+    body(`<button class="buzz" id="bz" ${pressed?'disabled':''}>${pressed?'✓':'اضغط'}</button><div class="hint">${pressed?'وصل ضغطكم… ننتظر الشاشة':'أول فريق يضغط يجاوب'}</div>`);
+    const bz=$('bz');
+    bz.addEventListener('pointerdown',e=>{e.preventDefault();if(pressed)return;pressed=true;tx({type:'buzz'});buzzS();vib(60);bz.disabled=true;bz.textContent='✓';
+      clearTimeout(pressT);pressT=setTimeout(()=>{pressed=false;render()},2000)},{passive:false});
+    return}
+  prevArm=false;pressed=false;
+  status(online?'متصلين ✓':'نتصل…',online?'ok':'');
+  body('<div class="big">جاهزين؟</div><div class="lead">انتظروا السؤال. أول ما يطلع، يطلع لكم زر كبير هنا.</div>');
+}
+
+function boardHTML(X,active){return `<div class="board">${X.board.map((v,i)=>`<button data-c="${i}" class="${v} ${X.line&&X.line.includes(i)?'win':''}" ${v||!active?'disabled':''} aria-label="خانة ${i+1}">${v||`<small>${i+1}</small>`}</button>`).join('')}</div>`}
+function xoView(X){
+  const side=X.players.X===my?'X':'O',q=X.q;
+  const myTurn=!X.over&&X.turn===side&&!q;
+  if(myTurn&&!prevTurn){vib([120,60,120]);buzzS()}prevTurn=myTurn;
+  let h='';
+  if(X.over){status(X.msg||'خلصت المباراة',X.line&&X.board[X.line[0]]===side?'ok':'')}
+  else if(q&&q.side===side&&!q.result)status('اختاروا الجواب الصح','go');
+  else if(q&&q.side!==side)status('الفريق الثاني يجاوب…');
+  else if(myTurn)status('دوركم! اختاروا خانة','go');
+  else if(!q)status('انتظروا دوركم…');
+  if(q){
+    const key=q.cell+':'+q.result;
+    if(q.result&&q.side===side&&lastRes!==key){lastRes=key;q.result==='ok'?(okS(),vib(120)):(badS(),vib([200,80,200]))}
+    h+=`<div class="q"><div class="hint">خانة ${Number(q.cell)+1}</div><div class="qt">${esc(q.text)}</div>
+      ${q.opts.map((o,i)=>`<button class="opt ${q.result?(o===q.correct?'yes':(i===q.picked?'no':'')):''}" data-i="${i}" ${q.side!==side||q.result?'disabled':''}>${esc(o)}</button>`).join('')}
+      ${q.result?`<div class="res ${q.result==='ok'?'ok':'bad'}">${q.result==='ok'?'✓ صح':'✕ خطأ'}</div>`:''}</div>`}
+  h+=boardHTML(X,myTurn);
+  h+=`<div class="hint">تلعبون ${side}</div>`;
+  body(h);
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>x.disabled=true);tx({type:'xo-pick',cell:Number(b.dataset.c)});setTimeout(()=>{if(S&&S.xo&&!S.xo.q)render()},2500)});
+  document.querySelectorAll('.opt[data-i]:not([disabled])').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);tx({type:'xo-ans',i:Number(b.dataset.i)})});
+}
+</script>
+</body>
+</html>
