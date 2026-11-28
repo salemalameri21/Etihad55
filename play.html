@@ -131,13 +131,13 @@ const SKEY='e55-side-'+R;
 function getSide(){try{return localStorage.getItem(SKEY)}catch(e){return null}}
 function setSide(v){try{v?localStorage.setItem(SKEY,v):localStorage.removeItem(SKEY)}catch(e){}}
 let fAns={},fFlash='',sideT=0;
-const SD={m:{n:'الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'الحريم',i:'🧕',c:'#D6457F'}};
+const SD={m:{n:'فريق الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'فريق الحريم',i:'🧕',c:'#D6457F'}};
 function finalView(F){
   const side=getSide();
   if(side&&S.yside!==side&&Date.now()-sideT>800){sideT=Date.now();tx({type:'f-side',side})}
   if(!side){$('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">🇦🇪</span><h1>التحدي الأخير<small>الرجال ضد الحريم</small></h1>';
-    status('اختر جهتك','go');
-    body(`<div class="big">انت مع؟</div><div class="teams"><button class="tb" data-s="m" style="--tc:${SD.m.c}"><i>${SD.m.i}</i>الرجال</button><button class="tb" data-s="w" style="--tc:${SD.w.c}"><i>${SD.w.i}</i>الحريم</button></div>`);
+    status('اختر فريقك','go');
+    body(`<div class="big">انت في أي فريق؟</div><div class="teams"><button class="tb" data-s="m" style="--tc:${SD.m.c}"><i>${SD.m.i}</i>فريق الرجال</button><button class="tb" data-s="w" style="--tc:${SD.w.c}"><i>${SD.w.i}</i>فريق الحريم</button></div>`);
     document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSide(b.dataset.s);sideT=Date.now();tx({type:'f-side',side:b.dataset.s});wake();render()});return}
   const s=SD[side];document.body.style.setProperty('--c',s.c);$('hd').style.setProperty('--c',s.c);
   $('hd').innerHTML=`<span class="ic">${s.i}</span><h1>${s.n}<small>التحدي الأخير · ${F.score?F.score.m+' - '+F.score.w:''}</small></h1><button class="chg" id="chg">غيّر</button>`;

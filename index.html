@@ -800,7 +800,7 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
 final(){head('التحدي الأخير','الرجال ضد الحريم');showTurn(false);
   const F={phase:'lobby',qi:-1,score:{m:0,w:0},q:null,ans:new Map(),res:null,manual:false};
   const mine=()=>S.view==='final'&&NET.finalF===F;NET.finalF=F;
-  const SIDES={m:{n:'الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'الحريم',i:'🧕',c:'#D6457F'}};
+  const SIDES={m:{n:'فريق الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'فريق الحريم',i:'🧕',c:'#D6457F'}};
   const counts=()=>{const r={m:0,w:0};NET.conns.forEach(c=>{if(c.fside)r[c.fside]++});return r};
   const answered=()=>{const r={m:0,w:0};F.ans.forEach((v,c)=>{if(c.fside&&NET.conns.has(c))r[c.fside]++});return r};
   const sync=()=>{if(!mine())return;const q=F.q;
@@ -809,9 +809,9 @@ final(){head('التحدي الأخير','الرجال ضد الحريم');showT
   const bar=(s,pct,txt)=>`<div style="display:grid;gap:4px;min-width:min(42vw,420px)"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${SIDES[s].i} ${SIDES[s].n}</span><span>${txt}</span></div><div style="height:22px;border-radius:999px;background:var(--line);overflow:hidden"><div style="height:100%;width:${pct}%;background:${SIDES[s].c};transition:width .6s"></div></div></div>`;
   const scoreLine=()=>`<div class="vs" style="font-size:1.3em"><span class="side"><b style="color:${SIDES.m.c}">${F.score.m}</b> ${SIDES.m.i} ${SIDES.m.n}</span><span>ضد</span><span class="side">${SIDES.w.i} ${SIDES.w.n} <b style="color:${SIDES.w.c}">${F.score.w}</b></span></div>`;
   const lobby=()=>{const k=counts();
-    stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,80px)">${SIDES.m.i} الرجال ضد الحريم ${SIDES.w.i}</h2>
-     <p class="lead">${FINALQ.length} سؤال. الكل يجاوب من تلفونه، وبعد كل سؤال الجهة اللي نسبة الصح فيها أعلى تاخذ النقطة.</p><p class="lead" style="color:var(--red);font-weight:800">⏱️ 15 ثانية لكل سؤال · 🚫 ممنوع الغش وممنوع تسألون الذكاء الاصطناعي</p>
-     ${NET.on?`<div class="vs"><span class="side">🧔 الرجال: <b>${k.m}</b> تلفون</span><span class="side">🧕 الحريم: <b>${k.w}</b> تلفون</span></div><p class="lead">التلفونات المتصلة يطلع فيها سؤال: رجال ولا حريم؟ اللي ما دخل يصوّر الباركود من زر «التلفونات».</p>`:'<p class="lead">بدون تلفونات: يرفعون إيدهم، وانت تختار من جاوب صح.</p>'}
+    stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,80px)">${SIDES.m.i} فريق الرجال ضد فريق الحريم ${SIDES.w.i}</h2>
+     <p class="lead">${FINALQ.length} سؤال. الكل يجاوب من تلفونه، وبعد كل سؤال الفريق اللي نسبة الصح فيه أعلى ياخذ النقطة.</p><p class="lead" style="color:var(--red);font-weight:800">⏱️ 15 ثانية لكل سؤال · 🚫 ممنوع الغش وممنوع تسألون الذكاء الاصطناعي</p>
+     ${NET.on?`<div class="vs"><span class="side">🧔 فريق الرجال: <b>${k.m}</b> تلفون</span><span class="side">🧕 فريق الحريم: <b>${k.w}</b> تلفون</span></div><p class="lead">التلفونات المتصلة يطلع فيها سؤال: فريق الرجال ولا فريق الحريم؟ اللي ما دخل يصوّر الباركود من زر «التلفونات».</p>`:'<p class="lead">بدون تلفونات: يرفعون إيدهم، وانت تختار من جاوب صح.</p>'}
      <button class="btn primary xl" id="fgo">ابدأ التحدي</button></div>`;
     $('fgo').onclick=()=>{F.qi=-1;next()}};
   function next(){F.qi++;if(F.qi>=FINALQ.length)return end();const r=FINALQ[F.qi];
@@ -825,8 +825,8 @@ final(){head('التحدي الأخير','الرجال ضد الحريم');showT
       <div class="qtext">${esc(q.text)}</div>
       <div class="xopts" style="width:min(100%,1000px)">${q.opts.map((o,i)=>`<button class="btn ${rv?(o===q.correct?'yes':'no'):''}" data-i="${i}" disabled>${esc(o)}</button>`).join('')}</div>
       ${rv?(F.res&&F.res.live?`<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">${bar('m',F.res.m.p,`${F.res.m.ok} من ${F.res.m.n} صح`)}${bar('w',F.res.w.p,`${F.res.w.ok} من ${F.res.w.n} صح`)}</div>`:'')
-         +`<h2 style="font-size:clamp(24px,3vw,46px)">${F.res&&F.res.win?(F.res.win==='tie'?'تعادل! نقطة للجهتين':F.res.win==='none'?'ولا حد جاوب صح':'النقطة لـ'+SIDES[F.res.win].n+' '+SIDES[F.res.win].i):''}</h2>`
-         +(F.res&&!F.res.win?`<div class="row"><span class="hint" style="width:100%">من جاوب صح؟</span><button class="btn" id="mm" style="border-color:${SIDES.m.c}">🧔 الرجال</button><button class="btn" id="mw" style="border-color:${SIDES.w.c}">🧕 الحريم</button><button class="btn" id="mb">الاثنين</button><button class="btn" id="mn">ولا حد</button></div>`:'')
+         +`<h2 style="font-size:clamp(24px,3vw,46px)">${F.res&&F.res.win?(F.res.win==='tie'?'تعادل! نقطة للفريقين':F.res.win==='none'?'ولا حد جاوب صح':'النقطة لـ'+SIDES[F.res.win].n+' '+SIDES[F.res.win].i):''}</h2>`
+         +(F.res&&!F.res.win?`<div class="row"><span class="hint" style="width:100%">من جاوب صح؟</span><button class="btn" id="mm" style="border-color:${SIDES.m.c}">🧔 فريق الرجال</button><button class="btn" id="mw" style="border-color:${SIDES.w.c}">🧕 فريق الحريم</button><button class="btn" id="mb">الفريقين</button><button class="btn" id="mn">ولا حد</button></div>`:'')
          +`<div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
        :(live?`<div class="vs"><span class="side">🧔 جاوب ${a.m} من ${k.m}</span><span class="side">🧕 جاوب ${a.w} من ${k.w}</span></div>`:'<p class="lead">✋ يرفعون إيدهم ويجاوبون، وبعدين اضغط «أظهر الجواب»</p>')
          +`<div class="row"><button class="btn primary xl" id="frev">أظهر الجواب</button><button class="btn" id="fagain">🔁 عيد السؤال</button></div>`}
