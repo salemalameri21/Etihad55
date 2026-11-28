@@ -550,7 +550,10 @@ let ASKTOK=null;
 const NET={hq:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
-  start(){if(!this.ok())return;this.on=true;if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
+  start(){if(!this.ok())return;this.on=true;
+    const wake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wake();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;wake();const p=this.peer;
+      try{if(!p||p.destroyed){this.open()}else if(p.disconnected){p.reconnect()}}catch(e){this.open()}});if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
   newRoom(){S.room=Math.random().toString(36).slice(2,7);save();this.room=S.room;this.conns.forEach(c=>{try{c.close()}catch(e){}});this.conns.clear();try{this.peer&&this.peer.destroy()}catch(e){}this.tries=0;this.open();netUI()},
   open(){const p=this.peer=new Peer('etihad55-'+this.room,{debug:0});this.status='wait';netUI();
     p.on('open',()=>{if(p!==this.peer)return;this.tries=0;this.status='ok';netUI()});
