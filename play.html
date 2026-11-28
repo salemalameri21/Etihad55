@@ -59,7 +59,7 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto}
 .mem button{aspect-ratio:1;border-radius:12px;border:2px solid var(--ink);font-size:min(9vw,40px);position:relative;
   background:linear-gradient(90deg,transparent 75%,var(--red) 75%),linear-gradient(180deg,var(--green) 33.3%,#fff 33.3% 66.6%,var(--ink) 66.6%)}
-.mem button b{font-size:.5em;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:0 .4em}
+.mem button b{position:absolute;top:50%;left:37.5%;transform:translate(-50%,-50%);font-family:var(--body);font-size:.62em;font-weight:800;color:#141414;line-height:1}
 .mem button.open,.mem button.done{background:#fff}
 .mem button.done{opacity:.45}
 .mem button:not(:disabled):active{transform:scale(.94)}
@@ -78,6 +78,7 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 <script>
 const R=(new URLSearchParams(location.search).get('r')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
 const KEY='e55-team-'+R;
+const HOST=new URLSearchParams(location.search).get('host')==='1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okColor=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#141414';
@@ -111,7 +112,7 @@ function connect(){
   const p=peer=new Peer({debug:0});
   p.on('open',()=>{if(p!==peer)return;
     const c=conn=p.connect('etihad55-'+R,{reliable:true});
-    c.on('open',()=>{if(c!==conn)return;online=true;tx({type:'join',team:my});render()});
+    c.on('open',()=>{if(c!==conn)return;online=true;if(HOST)tx({type:'host-join'});else tx({type:'join',team:my});render()});
     c.on('data',d=>{if(c!==conn)return;if(d&&d.type==='st'){S=d;heal();render()}});
     c.on('close',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')});
     c.on('error',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')})});
@@ -119,7 +120,7 @@ function connect(){
   p.on('disconnected',()=>{if(p!==peer)return;if(!online)again('نحاول نتصل…')});
 }
 let healT=0;
-function heal(){/* الشاشة لازم تعرف فريقنا؛ إذا ما وصلها، نعيد نرسله */
+function heal(){if(HOST){if(!S.hasOwnProperty('hq')&&Date.now()-healT>800){healT=Date.now();tx({type:'host-join'})}return}/* الشاشة لازم تعرف فريقنا؛ إذا ما وصلها، نعيد نرسله */
   const want=(S.teams.some(x=>x.id===my))?my:null;
   if((S.you??null)!==want&&Date.now()-healT>800){healT=Date.now();tx({type:'join',team:want})}}
 function tx(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
@@ -157,8 +158,14 @@ function finalView(F){
     const r=F.res;
     return body(`<div class="q"><div class="qt">${esc(q.text)}</div>${q.opts.map((o,i)=>`<button class="opt ${i===F.correct?'yes':(i===mine?'no':'')}" disabled>${esc(o)}</button>`).join('')}</div>${r&&r.live?`<div class="lead" style="text-align:center">${SD.m.i} ${r.m.p}% صح · ${SD.w.i} ${r.w.p}% صح</div>`:''}<div class="hint">انتظروا السؤال الجاي</div>`)}
 }
+function hostView(){
+  $('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">📋</span><h1>جوال المقدّم<small>لا تورّيه أحد 🤫</small></h1>';
+  if(!S.hq){status(online?'متصل ✓':'نتصل…',online?'ok':'');return body('<div class="big">ما في سؤال مفتوح</div><div class="lead">أول ما تفتح سؤال، يطلع جوابه هنا</div>')}
+  status(S.hq.tag||'السؤال','go');wake();
+  body(`<div class="q"><div class="qt">${esc(S.hq.q)}</div></div><div class="lead">الجواب:</div><div class="big" style="color:var(--green)">${esc(S.hq.a)}</div>`)}
 function render(){
   if(!S){return}
+  if(HOST)return hostView();
   if(S.final)return finalView(S.final);
   const t=S.teams.find(x=>x.id===my);
   if(!t){

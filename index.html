@@ -152,7 +152,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .hint{color:var(--mute);font-size:.85em;font-weight:500}
 
 /* إضافات */
-.mnum{font-family:var(--body);font-size:.45em;font-weight:800;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:0 .45em;line-height:1.5}
+.endr{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.85em}.endr:hover{background:#fff;color:var(--red)}
+.endr[hidden]{display:none}
+.hostqr{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:12px}
+.hostqr .q2{background:#fff;padding:6px;border:2px solid var(--ink);border-radius:10px;line-height:0}.hostqr .q2 canvas,.hostqr .q2 img{width:110px!important;height:auto!important}
+.mem button{position:relative}
+.mnum{position:absolute;top:50%;left:37.5%;transform:translate(-50%,-50%);font-family:var(--body);font-size:.75em;font-weight:800;color:#141414;line-height:1}
 .avbtn{flex:none;border-radius:50%}.avbtn i{font-style:normal;width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;background:var(--c);font-size:1.1em;overflow:hidden}
 .avbtn:hover i{box-shadow:0 0 0 3px var(--gold)}
 .iconpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
@@ -251,7 +256,7 @@ i>img.av,.sci>img.av{width:100%;height:100%}
     <button id="nReset">تصفير</button>
   </nav>
 </aside>
-<header class="top"><h1 id="hTitle">مسابقة عيد الاتحاد</h1><span class="sub" id="hSub"></span><span class="turn" id="hTurn" hidden></span></header>
+<header class="top"><h1 id="hTitle">مسابقة عيد الاتحاد</h1><span class="sub" id="hSub"></span><span class="turn" id="hTurn" hidden></span><button class="endr" id="hEnd" hidden>✕ إنهاء الجولة</button></header>
 <main id="stage"></main>
 <footer id="scores" aria-label="لوحة النقاط"></footer>
 <div id="modal" role="dialog" aria-modal="true"></div>
@@ -536,13 +541,13 @@ function timerStop(){clearInterval(T.id);T.id=null}
 
 /* ============ النافذة ============ */
 function openM(html){modal.innerHTML=`<div class="qcard">${html}</div>`;modal.classList.add('on')}
-function closeM(){timerStop();hush();ASKTOK=null;if(NET.buzz||NET.onBuzz){NET.buzz=null;NET.onBuzz=null;NET.send()}modal.classList.remove('on');modal.innerHTML=''}
+function closeM(){timerStop();hush();ASKTOK=null;if(NET.hq&&S.view!=='speed'&&S.view!=='final'){NET.hq=null;NET.send()}if(NET.buzz||NET.onBuzz){NET.buzz=null;NET.onBuzz=null;NET.send()}modal.classList.remove('on');modal.innerHTML=''}
 function chips(skip=[]){return S.teams.filter(t=>!skip.includes(t.id)).map(t=>`<button class="chip" data-tid="${t.id}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}</button>`).join('')}
 function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.onclick=()=>fn(+b.dataset.tid))}
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={hq:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
@@ -562,13 +567,14 @@ const NET={memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
     buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null,mem:this.memF?this.memF():null}},
-  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,yside:c.fside||null}))}catch(e){}})},
-  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,yside:c.fside||null}))}catch(e){}},
+  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
+  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
   live(){return this.on&&[...this.conns].some(c=>team(c.team))},
   msg(c,d){if(!d||typeof d!=='object')return;
     if(d.type==='join'){const id=Number(d.team);c.team=team(id)?id:null;this.sendTo(c);netUI();return}
     if(d.type==='hello'){this.sendTo(c);return}
+    if(d.type==='host-join'){c.isHost=true;this.sendTo(c);netUI();return}
     if(d.type==='f-side'){c.fside=d.side==='m'?'m':d.side==='w'?'w':null;this.sendTo(c);if(this.onFinal)this.onFinal('side');return}
     if(d.type==='f-ans'){if(this.onFinalAns)this.onFinalAns(c,Number(d.qi),Number(d.i));return}
     const id=c.team;if(!team(id))return;
@@ -586,7 +592,9 @@ function phonesModal(){if(!NET.on)return;
   openM(`<h2 style="font-size:clamp(28px,3.6vw,56px)">صوّروا الباركود وكل واحد يختار فريقه</h2>
     <div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div><div class="hint" id="pst"></div>
     <div class="row" id="pcnt"></div>
+    <div class="hostqr"><div class="q2" id="qrhost"></div><div style="text-align:start"><b>📋 جوال المقدّم</b><br><span class="hint">صوّره من تلفونك انت بس. يطلع لك فيه جواب كل سؤال، والناس ما تشوفه.</span></div></div>
     <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div>`);
+  try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
@@ -603,7 +611,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone}){
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
    <div class="buzz" id="bz" ${showBz?'':'hidden'}></div>
    <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
-  ASKTOK=tok;NET.buzz=B;
+  ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
   $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
   timerStart(time,'qt');
@@ -717,7 +725,7 @@ xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لك
     if($('xagain'))$('xagain').onclick=()=>{if(!g.q||g.q.result)return;timerStart(20,'qt',()=>answer(-1));say(g.q.text,true)}};
   function tryPick(cell){if(!mine()||g.over||g.q||!(cell>=0&&cell<9)||g.cells[cell]!==null||g.p.length<2)return;
     const q=drawQ();g.q={text:q[0],correct:q[1],opts:q.slice(1).sort(()=>Math.random()-.5),side:g.cur,cell,picked:null,result:null};
-    sfx.flip();T.left=20;showQ();say(q[0]);timerStart(20,'qt',()=>answer(-1));sync()}
+    sfx.flip();T.left=20;NET.hq={tag:'إكس-أو',q:q[0],a:q[1]};showQ();say(q[0]);timerStart(20,'qt',()=>answer(-1));sync()}
   function answer(i){if(!mine()||!g.q||g.q.result)return;if(i!==-1&&!(i>=0&&i<3))return;
     timerStop();hush();const q=g.q,ok=i>=0&&q.opts[i]===q.correct;q.picked=i;q.result=ok?'ok':'bad';if(ok)bigOK();else bigX();
     if(ok){g.cells[q.cell]=q.side;const w=wins.find(l=>l.every(k=>g.cells[k]===q.side));const me=tm(g.p[q.side]);
@@ -776,13 +784,17 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
   let tm=null,n=0,q=null;
   const pick=()=>{stage.innerHTML=`<div class="center"><h2 style="font-size:2.4em">من عليه الدور؟</h2><div class="row">${S.teams.map(t=>`<button class="chip ${spDone.includes(t.id)?'dim':''}" data-tid="${t.id}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}${spDone.includes(t.id)?' ✓':''}</button>`).join('')}</div><button class="btn" id="sb">رجوع للجولات</button></div>`;
     onChips(stage,id=>{tm=team(id);n=0;ready()});$('sb').onclick=()=>go('hub')};
-  const ready=()=>{stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">جاهزين يا ${esc(tm.name)}؟</h2><p class="lead">جاوبوا على أكبر عدد من الأسئلة. إذا ما عرفتوا قولوا «تخطي».</p><button class="btn primary xl" id="sgo">ابدأ الوقت</button></div>`;
-    $('sgo').onclick=()=>{timerStart(60,'spt',end);next()}};
-  const next=()=>{q=drawQuick();stage.innerHTML=`<div class="center"><div class="bigtimer" id="spt">${T.left}</div><div class="spq">${q[0]}</div><div class="spa" id="spa"></div>
-     <div class="row"><button class="btn good xl" id="sy">✓ صح</button><button class="btn dark xl" id="sw">✕ خطأ</button><button class="btn" id="sk">تخطي</button><button class="btn" id="sa">الجواب</button></div><p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p></div>`;tDraw();
-    $('sy').onclick=()=>{n++;addScore(tm.id,100);next()};$('sk').onclick=next;
-    $('sw').onclick=()=>{bigX();$('spa').textContent=q[1];['sy','sw','sk'].forEach(id=>$(id).disabled=true);setTimeout(()=>{if(T.id!==null&&S.view==='speed')next()},1300)};$('sa').onclick=()=>{$('spa').textContent=q[1]}};
-  const end=()=>{spDone.push(tm.id);stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">${n} إجابة صحيحة</h2><p class="lead">${esc(tm.name)} كسبوا ${n*100} نقطة في هالجولة.</p><button class="btn primary xl" id="sn">الفريق التالي</button></div>`;$('sn').onclick=pick};
+  const ready=()=>{stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">جاهزين يا ${esc(tm.name)}؟</h2><p class="lead">جاوبوا على أكبر عدد من الأسئلة. إذا ما عرفتوا قولوا «تخطي».</p><div class="row"><button class="btn primary xl" id="sgo">ابدأ الوقت</button><button class="btn" id="sbk">رجوع</button></div></div>`;
+    $('sgo').onclick=()=>{timerStart(60,'spt',end);next()};$('sbk').onclick=pick};
+  const next=()=>{q=drawQuick();NET.hq={tag:'جولة السرعة',q:q[0],a:q[1]};NET.send();
+    stage.innerHTML=`<div class="center"><div class="bigtimer" id="spt">${T.left}</div><div class="spq">${q[0]}</div><div class="spa" id="spa"></div>
+     <div class="row" id="sact"><button class="btn primary xl" id="sa">أظهر الجواب</button><button class="btn" id="sk">تخطي</button></div>
+     <p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p><button class="btn" id="scx">✕ إلغاء دور ${esc(tm.name)}</button></div>`;tDraw();
+    $('sk').onclick=next;
+    $('sa').onclick=()=>{$('spa').textContent=q[1];$('sact').innerHTML='<button class="btn good xl" id="sy">✓ صح</button><button class="btn dark xl" id="sw">✕ خطأ</button>';
+      $('sy').onclick=()=>{n++;addScore(tm.id,100,true);bigOK();next()};$('sw').onclick=()=>{bigX();next()}};
+    $('scx').onclick=()=>{timerStop();if(n)addScore(tm.id,-n*100,true);n=0;NET.hq=null;NET.send();pick()}};
+  const end=()=>{NET.hq=null;NET.send();spDone.push(tm.id);stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">${n} إجابة صحيحة</h2><p class="lead">${esc(tm.name)} كسبوا ${n*100} نقطة في هالجولة.</p><button class="btn primary xl" id="sn">الفريق التالي</button></div>`;$('sn').onclick=pick};
   pick()},
 
 final(){head('التحدي الأخير','الرجال ضد الحريم');showTurn(false);
@@ -803,7 +815,7 @@ final(){head('التحدي الأخير','الرجال ضد الحريم');showT
      <button class="btn primary xl" id="fgo">ابدأ التحدي</button></div>`;
     $('fgo').onclick=()=>{F.qi=-1;next()}};
   function next(){F.qi++;if(F.qi>=FINALQ.length)return end();const r=FINALQ[F.qi];
-    F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};F.ans=new Map();F.res=null;F.manual=false;F.phase='q';
+    F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};NET.hq={tag:'التحدي الأخير',q:r[0],a:r[1]};F.ans=new Map();F.res=null;F.manual=false;F.phase='q';
     draw();say(F.q.text);timerStart(15,'qt',reveal);sync()}
   function draw(){if(!mine())return;const q=F.q,a=answered(),k=counts(),rv=F.phase==='reveal';
     const live=NET.on&&(k.m+k.w)>0;
@@ -857,7 +869,7 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
     ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
-function go(v){timerStop();if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
