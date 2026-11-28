@@ -99,7 +99,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 
 /* العجلة */
 .wheelwrap{position:relative;width:min(60vh,86vw,560px);aspect-ratio:1}
-.wheelwrap svg{width:100%;height:100%;transition:transform 4.6s cubic-bezier(.12,.7,.12,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
+.wheelwrap svg{width:100%;height:100%;pointer-events:none;border-radius:50%;transition:transform 4.6s cubic-bezier(.12,.7,.12,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
 .wheelwrap::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border:16px solid transparent;border-top:30px solid var(--gold);z-index:2}
 
 /* الذاكرة */
@@ -415,14 +415,14 @@ const XOQ=[
 ['أي إمارة كل سواحلها على خليج عُمان؟','الفجيرة','الشارقة','رأس الخيمة']
 ];
 const WHEEL=[
- {e:'🎭',s:'تمثيل صامت',d:'المقدّم يهمس بكلمة لواحد من الفريق. يمثّلها بدون صوت وفريقه يخمّن.',time:45,pts:150},
- {e:'🎁',s:'هدية',d:'مبروك! 100 نقطة بدون أي تحدي.',gift:100},
- {e:'🎤',s:'النشيد',d:'الفريق كله يوقف وينشد النشيد الوطني بصوت واحد.',time:60,pts:150},
- {e:'⚡',s:'سؤال دبل',quick:200},
- {e:'🍲',s:'سبع أكلات',d:'سمّوا سبع أكلات شعبية إماراتية قبل ما يخلص الوقت.',time:20,pts:150},
- {e:'🤝',s:'خطف',d:'اختاروا فريق تاخذون منه 50 نقطة.',steal:50},
- {e:'🐪',s:'تحدي الصغار',d:'واحد من الصغار يسمّي خمس حيوانات تعيش في الصحراء.',time:20,pts:100},
- {e:'🗺️',s:'الإمارات السبع',d:'أصغر واحد في الفريق يعدّ الإمارات السبع قبل ما يخلص الوقت.',time:15,pts:100}
+ {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'المقدّم يهمس بكلمة لواحد من الفريق. يمثّلها بدون صوت وفريقه يخمّن.',time:45,pts:150},
+ {e:'🎁',s:'هدية',l:'هدية',d:'مبروك! 100 نقطة بدون أي تحدي.',gift:100},
+ {e:'🎤',s:'النشيد',l:'النشيد',d:'الفريق كله يوقف وينشد النشيد الوطني بصوت واحد.',time:60,pts:150},
+ {e:'⚡',s:'سؤال دبل',l:'سؤال دبل',quick:200},
+ {e:'🍲',s:'سبع أكلات',l:'سبع أكلات',d:'سمّوا سبع أكلات شعبية إماراتية قبل ما يخلص الوقت.',time:20,pts:150},
+ {e:'🤝',s:'خطف',l:'خطف',d:'اختاروا فريق تاخذون منه 50 نقطة.',steal:50},
+ {e:'🐪',s:'تحدي الصغار',l:'الصغار',d:'واحد من الصغار يسمّي خمس حيوانات تعيش في الصحراء.',time:20,pts:100},
+ {e:'🗺️',s:'الإمارات السبع',l:'الإمارات',d:'أصغر واحد في الفريق يعدّ الإمارات السبع قبل ما يخلص الوقت.',time:15,pts:100}
 ];
 const ROUNDS=[
  {v:'board',n:'لوحة التحدي',d:'ست فئات وثلاثين سؤال. كل فريق يختار الفئة وقيمة السؤال.',t:25},
@@ -684,7 +684,7 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
   const n=WHEEL.length,a=360/n,fills=['#D8102A','#FFFFFF','#00732F','#141414'];let segs='';
   WHEEL.forEach((w,i)=>{const r=d=>(d-90)*Math.PI/180,x0=100+96*Math.cos(r(i*a)),y0=100+96*Math.sin(r(i*a)),x1=100+96*Math.cos(r((i+1)*a)),y1=100+96*Math.sin(r((i+1)*a)),f=fills[i%4];
     segs+=`<path d="M100 100L${x0.toFixed(2)} ${y0.toFixed(2)}A96 96 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${f}" stroke="#141414" stroke-width=".6"/>
-     <g transform="rotate(${i*a+a/2} 100 100)"><text x="100" y="27" text-anchor="middle" font-size="13">${w.e}</text><text x="100" y="41" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Tajawal,sans-serif" fill="${f==='#FFFFFF'?'#141414':'#fff'}" direction="rtl">${w.s}</text></g>`});
+     <g transform="rotate(${i*a+a/2-90} 100 100)"><g transform="${(i*a+a/2)>180?'rotate(180 152 100)':''}"><text x="152" y="100" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="800" font-family="Tajawal,sans-serif" fill="${f==='#FFFFFF'?'#141414':'#fff'}">${w.l}</text></g><g transform="rotate(90 186 100)"><text x="186" y="100" text-anchor="middle" dominant-baseline="central" font-size="11">${w.e}</text></g></g>`});
   stage.innerHTML=`<div class="center"><div class="wheelwrap"><svg id="wh" viewBox="0 0 200 200" role="img" aria-label="عجلة التحديات"><circle cx="100" cy="100" r="99" fill="#141414"/>${segs}<circle cx="100" cy="100" r="13" fill="#D9A21B" stroke="#141414" stroke-width="2"/></svg></div>
    <button class="btn primary xl" id="spin">لفّ العجلة</button></div>`;
   let rot=0,busy=false;
