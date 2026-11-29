@@ -250,6 +250,11 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .sc{flex:1 0 42%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* الآيباد في ملء الشاشة: سفاري يحط زر ✕ فوق الزاوية، فننزّل الشعار تحته */
+@media (any-pointer:coarse) and (min-width:721px){
+  :root:fullscreen .rail{padding-top:76px}
+  :root:-webkit-full-screen .rail{padding-top:76px}
+}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
