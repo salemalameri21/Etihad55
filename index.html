@@ -984,7 +984,7 @@ function start(data){let d=data&&data.teams?data:null;
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(d&&Array.isArray(d.teams)&&d.teams.length>=2)S=Object.assign(S,d);
   if(!S.teams.length)for(let i=0;i<6;i++)S.teams.push(newTeam());
-  S.used=S.used||{};soundLbl();readLbl();NET.start();go(S.started?'hub':'setup')}
+  S.used=S.used||{};if(!S.rv){S.read=true;S.rv=1}soundLbl();readLbl();NET.start();go(S.started?'hub':'setup')}
 try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
