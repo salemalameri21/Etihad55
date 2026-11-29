@@ -903,8 +903,9 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     for(let k=0;k<16;k++)setTimeout(sfx.tick,k*k*16);
     setTimeout(()=>{busy=false;challenge(WHEEL[i])},4800)};
   function done(){closeM();nextTurn()}
-  function challenge(w){const t=cur(),who=`${ic(t)} ${esc(t.name)}`;
-    if(w.quick){const q=drawQuick();return ask({tag:w.e+' '+w.s,who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
+  const WA={'هدية':1,'النشيد':2,'سبع أكلات':3,'خطف':4,'تحدي الصغار':5,'الإمارات السبع':6};
+  function challenge(w){const t=cur(),who=`${ic(t)} ${esc(t.name)}`;if(WA[w.s])playQ('audio/w'+WA[w.s]+'.mp3','');
+    if(w.quick){const q=drawQuick();return ask({tag:w.e+' '+w.s,who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,audio:'audio/q'+(QUICK.indexOf(q)+1)+'.mp3',onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
     const topRow=`<button class="qx" id="wx" aria-label="سكّر وعيد اللفّة">✕</button><div class="qtop"><span class="tag">${w.e} ${w.s}</span><span>${who}</span><span class="pts">${w.gift||w.steal||w.pts} نقطة</span>${w.time?'<span class="timer" id="qt"></span>':''}</div><div class="qdesc">${w.d}</div>`;
     const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
