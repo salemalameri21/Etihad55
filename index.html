@@ -871,7 +871,15 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
     $('sa').onclick=()=>{$('spa').textContent=q[1];$('sact').innerHTML='<button class="btn good xl" id="sy">✓ صح</button><button class="btn dark xl" id="sw">✕ خطأ</button>';
       $('sy').onclick=()=>{n++;addScore(tm.id,100,true);bigOK();next()};$('sw').onclick=()=>{bigX();next()}};
     $('scx').onclick=()=>{timerStop();if(n)addScore(tm.id,-n*100,true);n=0;NET.hq=null;NET.send();pick()}};
-  const end=()=>{NET.hq=null;NET.send();spDone.push(tm.id);stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div><h2 style="font-size:2.6em">${n} إجابة صحيحة</h2><p class="lead">${esc(tm.name)} كسبوا ${n*100} نقطة في هالجولة.</p><button class="btn primary xl" id="sn">الفريق التالي</button></div>`;$('sn').onclick=pick};
+  const end=()=>{NET.hq=null;NET.send();spDone.push(tm.id);
+    const nx=S.teams.find(t=>!spDone.includes(t.id));
+    stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div>
+      <h2 style="font-size:clamp(30px,4vw,60px)">خلص الوقت يا ${esc(tm.name)}!</h2>
+      <div style="font-family:var(--display);font-size:clamp(70px,12vw,170px);line-height:1;color:var(--green)">+${n*100}</div>
+      <p class="lead" style="font-size:1.3em">${n} إجابة صحيحة · مجموعهم الحين ${tm.score} نقطة</p>
+      <div class="row">${nx?`<button class="btn primary xl" id="sn">الفريق التالي: ${esc(nx.name)}</button><button class="btn" id="sp">اختر فريق ثاني</button>`:`<button class="btn primary xl" id="sh">خلصت الجولة، رجوع للجولات</button>`}</div></div>`;
+    if(n){sfx.win();burst()}else sfx.bad();
+    if(nx){$('sn').onclick=()=>{tm=nx;n=0;ready()};$('sp').onclick=pick}else $('sh').onclick=()=>go('hub')};
   pick()},
 
 final(){head('التحدي الأخير','الرجال ضد الحريم');showTurn(false);
