@@ -262,7 +262,6 @@ i>img.av,.sci>img.av{width:100%;height:100%}
     <button id="nTeams">الفرق</button>
     <button id="nPhones" hidden>التلفونات</button>
     <button id="nSound">الصوت: شغّال</button>
-    <button id="nRead">القراءة: شغّالة</button>
     <button id="nFull">ملء الشاشة</button>
     <button id="nReset">تصفير</button>
   </nav>
@@ -554,7 +553,7 @@ function say(){} /* صوت الجهاز ملغي، بس صوت راشد */
 let QA=null;
 function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(QA){QA.pause();QA=null}}catch(e){}}
 /* صوت راشد المسجّل، وإذا ما لقاه يقرا بصوت الجهاز */
-function playQ(src,txt,force){if(!S.read&&!force)return;hush();if(!src)return say(txt,force);
+function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(!src)return say(txt,force);
   let done=false;const fb=()=>{done=true};
   try{const a=QA=new Audio(src);a.onerror=fb;a.play().catch(fb)}catch(e){fb()}}
 
@@ -948,12 +947,13 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
    <div class="rest">${r.slice(3).map((t,i)=>`<div><span>${i+4}. ${ic(t)} ${esc(t.name)}</span><span>${t.score}</span></div>`).join('')}</div>
    <p class="lead">كل عام والإمارات وأهلها بخير.</p></div>`;sfx.win();confetti()}
 };
+const AUD={kids:'k',riddles:'r',proverbs:'p'};
 ['riddles','proverbs','emoji','kids'].forEach(k=>{V[k]=()=>{const d=DECK[k],u=S.used[k]=S.used[k]||{};
   const isKid=i=>!!d.kid||(d.kids||[]).includes(i);
   head(d.title,(d.kid?'الصغار يجاوبون أول':'أول من يرفع إيده يجاوب')+' · كل سؤال بـ'+d.pts+' نقطة');showTurn(false);
   stage.innerHTML=`<div class="center"><div class="tiles">${d.items.map((_,i)=>`<button class="cell ${isKid(i)?'kidc':''} ${u[i]?'used':''}" data-i="${i}">${i+1}</button>`).join('')}</div><p class="lead">اختاروا رقم وافتحوا السؤال.${d.kids?' الأرقام الخضراء للصغار.':''}</p></div>`;
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=d.items[i];
-    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
+    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
 function go(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
@@ -970,9 +970,7 @@ $('nHome').onclick=()=>{closeM();go(S.started?'hub':'setup')};
 $('nTeams').onclick=()=>{closeM();go('setup')};
 $('nPhones').onclick=()=>{if(S.view==='xo'&&NET.xo&&NET.xo.q)return;closeM();phonesModal()};
 const soundLbl=()=>$('nSound').textContent='الصوت: '+(S.sound?'شغّال':'مطفي');
-$('nSound').onclick=()=>{S.sound=!S.sound;save();soundLbl();sfx.ok()};
-const readLbl=()=>$('nRead').textContent='صوت راشد: '+(S.read?'شغّال':'مطفي');
-$('nRead').onclick=()=>{S.read=!S.read;save();readLbl();if(!S.read)hush()};
+$('nSound').onclick=()=>{S.sound=!S.sound;save();soundLbl();if(S.sound)sfx.ok();else hush()};
 $('nFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $('nReset').onclick=()=>{openM(`<div class="qtext" style="font-size:clamp(24px,3vw,44px)">شو تبغى تصفّر؟</div><div class="row"><button class="btn primary" id="r1">النقاط والأسئلة بس</button><button class="btn dark" id="r2">كل شي، وأبدأ من جديد</button><button class="btn" id="r0">إلغاء</button></div>`);
   $('r0').onclick=closeM;
@@ -984,7 +982,7 @@ function start(data){let d=data&&data.teams?data:null;
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(d&&Array.isArray(d.teams)&&d.teams.length>=2)S=Object.assign(S,d);
   if(!S.teams.length)for(let i=0;i<6;i++)S.teams.push(newTeam());
-  S.used=S.used||{};if(!S.rv){S.read=true;S.rv=1}soundLbl();readLbl();NET.start();go(S.started?'hub':'setup')}
+  S.used=S.used||{};if(!S.rv){S.sound=true;S.rv=2}if(S.rv<2){S.sound=true;S.rv=2}soundLbl();NET.start();go(S.started?'hub':'setup')}
 try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
