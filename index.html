@@ -81,7 +81,9 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .rc .no{font-family:var(--display);font-size:2.6em;color:var(--red);line-height:.9}
 .rc h3{font-size:1.6em}
 .rc p{color:var(--mute);font-size:.86em;font-weight:500;line-height:1.5}
-.rc .min{position:absolute;inset-inline-end:14px;top:14px;font-size:.72em;font-weight:800;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.rc .meta{position:absolute;inset-inline-end:14px;top:10px;display:flex;align-items:center;gap:8px}
+.rc .art{height:2.3em;width:auto;opacity:.8}
+.rc .min{font-size:.72em;font-weight:800;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .rc.final{background:var(--ink);color:#fff}.rc.final p{color:#cfcabf}
 .rc.final .min{color:var(--ink)}.rc.final .no{color:var(--gold)}
 
@@ -515,6 +517,8 @@ const WHEEL=[
  {e:'🐪',s:'تحدي الصغار',l:'الصغار',d:'واحد من الصغار يسمّي خمس حيوانات تعيش في الصحراء.',time:20,pts:100},
  {e:'🗺️',s:'الإمارات السبع',l:'الإمارات',d:'أصغر واحد في الفريق يعدّ الإمارات السبع قبل ما يخلص الوقت.',time:15,pts:100}
 ];
+/* رسمات خفيفة جنب وقت الجولة: الصغار لجولة الصغار، والأسرة لباقي الجولات */
+const ART={kids:`<svg class="art" viewBox="50 40 114 112" aria-hidden="true"><path d="M148 68 Q142 96 131 122" fill="none" stroke="#141414" stroke-width="1.6"/><circle cx="148" cy="56" r="12" fill="#D9A21B" stroke="#141414" stroke-width="2"/><path d="M58 108 L84 108 L88 150 L54 150 Z" fill="#00732F" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="71" cy="94" r="12" fill="#F1D3B8" stroke="#141414" stroke-width="2"/><path d="M59 91 Q71 74 83 91 Z" fill="#141414"/><path d="M104 112 L122 112 L132 150 L94 150 Z" fill="#D8102A" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="99" cy="95" r="5" fill="#141414"/><circle cx="127" cy="95" r="5" fill="#141414"/><circle cx="113" cy="99" r="11" fill="#F1D3B8" stroke="#141414" stroke-width="2"/><path d="M102 96 Q113 80 124 96 Z" fill="#141414"/></svg>`,fam:`<svg class="art" viewBox="38 226 116 98" aria-hidden="true"><path d="M46 266 L74 266 L78 322 L42 322 Z" fill="#fff" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><path d="M45 249 Q45 229 60 229 Q75 229 75 249 L79 272 L41 272 Z" fill="#fff" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="250" r="10" fill="#F1D3B8" stroke="#141414" stroke-width="2"/><line x1="48" y1="237" x2="72" y2="237" stroke="#141414" stroke-width="4" stroke-linecap="round"/><path d="M92 268 L116 268 L124 322 L84 322 Z" fill="#141414"/><path d="M89 252 Q89 232 104 232 Q119 232 119 252 L122 274 L86 274 Z" fill="#141414"/><circle cx="104" cy="252" r="9" fill="#F1D3B8" stroke="#141414" stroke-width="2"/><path d="M130 294 L148 294 L151 322 L127 322 Z" fill="#00732F" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><circle cx="139" cy="283" r="9" fill="#F1D3B8" stroke="#141414" stroke-width="2"/><path d="M130 281 Q139 268 148 281 Z" fill="#141414"/></svg>`};
 const ROUNDS=[
  {v:'board',n:'لوحة التحدي',d:'ست فئات وثلاثين سؤال. كل فريق يختار الفئة وقيمة السؤال.',t:25},
  {v:'xo',n:'إكس-أو',d:'فريقين وجهاً لوجه. قولوا رقم الخانة من مكانكم.',t:15},
@@ -759,7 +763,7 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
 
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
-  stage.innerHTML=`<div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="min">${r.t} دقيقة</span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>`;
+  stage.innerHTML=`<div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>`;
   stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v))},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
