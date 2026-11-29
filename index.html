@@ -468,8 +468,8 @@ const ROUNDS=[
  {v:'podium',n:'التتويج',d:'إعلان الفريق الفايز.',t:5,final:1}
 ];
 const COLORS=['#00843D','#C9962B','#1F6FB5','#8E44AD','#E67E22','#16A5A5','#D6457F','#7A5C3E','#5B6B7A','#B5341F'];
-const ICONS=['🦅','🐪','🌴','⛵','🐎','☕','🕌','🌙','⭐','🏜️'];
-const PICK=[['🦅','صقر'],['🐪','جمل'],['🐎','حصان'],['🌴','نخلة'],['⛵','سفينة'],['☕','دلّة'],['🕌','مسجد'],['🌙','هلال'],['⭐','نجمة'],['🏜️','صحرا'],['🐟','سمكة'],['🦌','غزال']];
+const ICONS=['🦅','🐪','🐎','🦈','🐆','🐅','🦁','🐺','🦌','⭐'];
+const PICK=[['🦅','صقر'],['🐪','جمل'],['🐎','حصان'],['🦈','قرش'],['🐆','فهد'],['🐅','نمر'],['🦁','أسد'],['🐺','ذيب'],['🦌','غزال'],['🌴','نخلة'],['⛵','سفينة'],['⭐','نجمة']];
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 
 /* ============ الحالة ============ */
@@ -601,7 +601,7 @@ function phonesModal(){if(!NET.on)return;
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
-function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone}){
+function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip}){
   const o=opts?[...opts].sort(()=>Math.random()-.5):null;
   const tok={};
   if(owner!=null&&!team(owner))owner=null;
@@ -613,10 +613,10 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone}){
    <div class="qtop"><span class="tag">${tag}</span>${kid?'<span class="kid">الصغار يجاوبون أول</span>':''}${who?`<span>${who}</span>`:''}${B?'<span class="ph">📱 زر الأسرع شغّال</span>':''}<span class="pts">${pts} نقطة</span><span class="timer" id="qt"></span></div>
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
    <div class="buzz" id="bz" ${showBz?'':'hidden'}></div>
-   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
+   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip" title="يشيل السؤال من اللوحة، ونفس الفريق يختار غيره">تخطّي السؤال (يتشال)</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
   ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
+  $('qx').onclick=closeM;$('skip').onclick=()=>{closeM();onSkip&&onSkip()};$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
   const big1=(t,sub)=>`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>${sub}</small></span></div>`;
@@ -652,7 +652,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone}){
     if(mode==='judge'){act.innerHTML=`<button class="btn good xl" id="jy">جواب صحيح</button><button class="btn dark xl" id="jn">جواب خطأ</button>`;
       $('jy').onclick=()=>{closeM();bigOK();onDone(true)};$('jn').onclick=()=>{closeM();bigX();onDone(false)}}
     else{act.innerHTML=`<span class="hint" style="width:100%">من جاوب صح؟</span>${chips()}<button class="btn" id="none">ما حد جاوب</button>`;
-      onChips(act,id=>{closeM();addScore(id,pts,true);bigOK();onDone(id)});$('none').onclick=()=>{closeM();onDone(null)};act.insertAdjacentHTML('beforeend','<button class="btn" id="skip2">تخطّي ورجّع السؤال للوحة</button>');$('skip2').onclick=closeM}};
+      onChips(act,id=>{closeM();addScore(id,pts,true);bigOK();onDone(id)});$('none').onclick=()=>{closeM();onDone(null)};}};
   $('rev').onclick=reveal;
   $('wrong').onclick=()=>{if(curId()!=null)wrongCur();else bigX()};
   if(o)$('qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=curId();
@@ -697,7 +697,7 @@ board(){head('لوحة التحدي','صاحب الدور يختار ويجاو�
   for(let r=0;r<5;r++)BOARD.forEach((c,ci)=>{h+=`<button class="cell ${u[ci+'-'+r]?'used':''}" data-c="${ci}" data-r="${r}">${(r+1)*100}</button>`});
   stage.innerHTML=h+'</div></div>';
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,r=+b.dataset.r,it=BOARD[c].q[r];
-    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()}})})},
+    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()},onSkip(){u[c+'-'+r]=1;save();b.classList.add('used')}})})},
 
 xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لكل فريق');showTurn(false);
   const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null};
@@ -869,7 +869,7 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
   head(d.title,(d.kid?'الصغار يجاوبون أول':'أول من يرفع إيده يجاوب')+' · كل سؤال بـ'+d.pts+' نقطة');showTurn(false);
   stage.innerHTML=`<div class="center"><div class="tiles">${d.items.map((_,i)=>`<button class="cell ${isKid(i)?'kidc':''} ${u[i]?'used':''}" data-i="${i}">${i+1}</button>`).join('')}</div><p class="lead">اختاروا رقم وافتحوا السؤال.${d.kids?' الأرقام الخضراء للصغار.':''}</p></div>`;
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=d.items[i];
-    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')}})})}});
+    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
 function go(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
