@@ -227,6 +227,9 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .xo small{font-size:.32em;color:#c9c3b6;font-family:var(--body);font-weight:800}
 .cell.kidc{color:var(--green)}.cell.kidc:hover{background:var(--green);color:#fff}.cell.kidc.used{color:var(--line)}
 .mem button.open{animation:flip .3s}
+.mem button.hid{animation:mhid .7s}
+@keyframes mhid{0%{box-shadow:inset 0 0 0 200px var(--red);transform:rotateY(90deg)}30%{transform:none;box-shadow:inset 0 0 0 200px var(--red)}100%{box-shadow:inset 0 0 0 0 var(--red)}}
+.peekn{font-family:var(--display);font-size:1.6em}.peekn b{color:var(--red);font-size:1.4em}
 @keyframes flip{from{transform:rotateY(90deg)}}
 
 /* التلفونات وزر الأسرع */
@@ -895,14 +898,20 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
 memory(){head('لعبة الذاكرة','كل زوج متشابه بـ50 نقطة، واللي يصيب يلعب مرة ثانية');showTurn();
   const em=['🦅','🐪','🌴','☕','⛵','🕌','🐎','🚀','🌙','⭐'];
   const nm=['صقر','جمل','نخلة','قهوة','سفينة','مسجد','حصان','صاروخ','هلال','نجمة'],nt=[262,294,330,349,392,440,494,523,587,659];
-  const G={cards:[...em,...em].map(e=>({e,open:false,by:null})).sort(()=>Math.random()-.5),sel:[],lock:false};
+  const G={cards:[...em,...em].map(e=>({e,open:false,by:null})).sort(()=>Math.random()-.5),sel:[],lock:false,peek:0,hid:false};const PEEK=4;
   const mine=()=>S.view==='memory'&&NET.memG===G;NET.memG=G;
-  NET.memF=()=>mine()?{turn:cur()?cur().id:null,lock:G.lock,cards:G.cards.map(c=>({e:(c.open||c.by)?c.e:null,by:c.by,open:c.open})),left:G.cards.filter(c=>!c.by).length}:null;
+  NET.memF=()=>mine()?{turn:cur()?cur().id:null,lock:G.lock,cards:G.cards.map(c=>({e:(c.open||c.by||G.peek)?c.e:null,by:c.by,open:c.open||!!G.peek})),left:G.cards.filter(c=>!c.by).length}:null;
   const draw=()=>{if(!mine())return;const left=G.cards.filter(c=>!c.by).length;
-    stage.innerHTML=`<div class="center"><div class="mem">${G.cards.map((c,i)=>`<button data-i="${i}" class="${c.by?'done':c.open?'open':''}" style="--c:${c.by?team(c.by)?.color||'#999':''}" aria-label="بطاقة ${i+1}">${c.open||c.by?c.e:`<b class="mnum">${i+1}</b>`}</button>`).join('')}</div>
+    stage.innerHTML=`<div class="center"><div class="mem">${G.cards.map((c,i)=>`<button data-i="${i}" class="${c.by?'done':(c.open||G.peek)?'open':(G.hid?'hid':'')}" style="--c:${c.by?team(c.by)?.color||'#999':''}" aria-label="بطاقة ${i+1}">${c.open||c.by||G.peek?c.e:`<b class="mnum">${i+1}</b>`}</button>`).join('')}</div>
+     ${left?`<div class="row">${G.peek?`<span class="peekn">تختفي بعد <b id="pk">${G.peek}</b></span>`:`<button class="btn dark" id="peek" ${G.sel.length||G.lock?'disabled':''}>👁 كشف البطاقات ${PEEK} ثواني</button>`}</div>`:''}
      ${left?(NET.count(cur()?.id)?'<p class="lead">📱 الفريق اللي عليه الدور يقلب البطاقات من تلفونه</p>':''):'<div class="row"><h2 style="font-size:2em">خلصت البطاقات!</h2><button class="btn primary" id="mb">رجوع للجولات</button></div>'}</div>`;
     if(!left){$('mb').onclick=()=>go('hub');sfx.win();burst();NET.send();return}
-    stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));NET.send()};
+    stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));if($('peek'))$('peek').onclick=peek;NET.send()};
+  /* كشف سريع: كل الصور تبان كم ثانية، بعدها تتغطى بوميض أحمر ونبدأ من أول فريق */
+  function peek(){if(!mine()||G.peek||G.lock||G.sel.length)return;const fresh=!G.cards.some(c=>c.by);G.lock=true;G.peek=PEEK;sfx.flip();draw();
+    const id=setInterval(()=>{if(!mine()){clearInterval(id);return}G.peek--;
+      if(G.peek>0){sfx.tick();const e=$('pk');if(e)e.textContent=G.peek;return}
+      clearInterval(id);G.peek=0;G.lock=false;G.hid=true;if(fresh){S.turn=0;save();showTurn()}sfx.boing();draw();G.hid=false},1000)}
   function flip(i){if(!mine())return;const c=G.cards[i];if(!c||G.lock||c.open||c.by)return;c.open=true;G.sel.push(i);const k=em.indexOf(c.e);tone(nt[k],.3,'triangle',.2);if(S.sound)say(nm[k],true);draw();
     if(G.sel.length===2){const [x,y]=G.sel;G.sel=[];if(G.cards[x].e===G.cards[y].e){G.cards[x].by=G.cards[y].by=cur().id;addScore(cur().id,50,true);sfx.cheer();draw()}
       else{G.lock=true;NET.send();setTimeout(()=>{G.cards[x].open=G.cards[y].open=false;G.lock=false;if(mine()){sfx.boing();nextTurn();draw()}},1300)}}}
