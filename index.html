@@ -972,12 +972,12 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
   const next=()=>{q=drawQuick();NET.hq={tag:'جولة السرعة',q:q[0],a:q[1]};NET.send();
     stage.innerHTML=`<div class="center"><div class="bigtimer" id="spt">${T.left}</div><div class="spq">${q[0]}</div><div class="spa" id="spa"></div>
      <div class="row" id="sact"><button class="btn primary xl" id="sa">أظهر الجواب</button><button class="btn" id="sk">تخطي</button></div>
-     <p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p><button class="btn" id="scx">✕ إلغاء دور ${esc(tm.name)}</button></div>`;tDraw();
+     <p class="hint">${esc(tm.name)} · ${n} إجابة صحيحة</p><button class="btn" id="scx">✕ إلغاء دور ${esc(tm.name)}</button></div>`;tDraw();playQ('audio/q'+(QUICK.indexOf(q)+1)+'.mp3',q[0]);
     $('sk').onclick=next;
     $('sa').onclick=()=>{$('spa').textContent=q[1];$('sact').innerHTML='<button class="btn good xl" id="sy">✓ صح</button><button class="btn dark xl" id="sw">✕ خطأ</button>';
       $('sy').onclick=()=>{n++;addScore(tm.id,100,true);bigOK();next()};$('sw').onclick=()=>{bigX();next()}};
     $('scx').onclick=()=>{timerStop();if(n)addScore(tm.id,-n*100,true);n=0;NET.hq=null;NET.send();pick()}};
-  const end=()=>{NET.hq=null;NET.send();spDone.push(tm.id);
+  const end=()=>{hush();NET.hq=null;NET.send();spDone.push(tm.id);
     const nx=S.teams.find(t=>!spDone.includes(t.id));
     stage.innerHTML=`<div class="center"><div class="bigav" style="font-size:4em;--c:${tm.color}">${ic(tm)}</div>
       <h2 style="font-size:clamp(30px,4vw,60px)">خلص الوقت يا ${esc(tm.name)}!</h2>
