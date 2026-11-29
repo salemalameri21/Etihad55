@@ -206,7 +206,9 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .fnm{font-weight:800;font-size:1.1em;align-self:end}
 .fsc{font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,84px);color:var(--c);grid-row:1/3;grid-column:3;line-height:1}
 .fst{grid-column:2;font-size:.9em;color:var(--mute);font-weight:700;align-self:start}
-.fpan.done{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.fpan.turn{background:color-mix(in srgb,var(--c) 16%,#fff);transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent);animation:fturn 1.2s infinite}
+@keyframes fturn{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--c) 12%,transparent)}}
+.fpan.turn .fst{color:var(--c)}
 .fpan.won{background:var(--c);color:#fff;transform:scale(1.04)}
 .fpan.won .fsc,.fpan.won .fst{color:#fff}
 .fpan.lost{opacity:.45}
@@ -956,67 +958,62 @@ speed(){head('جولة السرعة','ستين ثانية وكل جواب صحي
     if(nx){$('sn').onclick=()=>{tm=nx;n=0;ready()};$('sp').onclick=pick}else $('sh').onclick=()=>go('hub')};
   pick()},
 
-final(){head('التحدي الأخير','الرجال ضد الحريم');showTurn(false);
-  const F={phase:'lobby',qi:-1,score:{m:0,w:0},q:null,ans:new Map(),res:null,manual:false};
+final(){head('التحدي الأخير','سؤال للحريم وسؤال للرجال');showTurn(false);
+  /* بالدور: السؤال لفريق، يتشاورون ويختارون من أي تلفون. صح = نقطة. غلط = الفرصة للفريق الثاني */
+  const F={phase:'lobby',qi:-1,score:{m:0,w:0},q:null,owner:null,act:null,picks:{},win:null};
+  const T1=20,T2=12;
   const mine=()=>S.view==='final'&&NET.finalF===F;NET.finalF=F;
   const SIDES={m:{n:'فريق الرجال',i:'🧔',c:'#1F6FB5'},w:{n:'فريق الحريم',i:'🧕',c:'#D6457F'}};
+  const other=s=>s==='m'?'w':'m';
   const counts=()=>{const r={m:0,w:0};NET.conns.forEach(c=>{if(c.fside)r[c.fside]++});return r};
-  const answered=()=>{const r={m:0,w:0};F.ans.forEach((v,c)=>{if(c.fside&&NET.conns.has(c))r[c.fside]++});return r};
-  const sync=()=>{if(!mine())return;const q=F.q;
-    NET.final={phase:F.phase,qi:F.qi,total:FINALQ.length,score:F.score,
-      q:q?{text:q.text,opts:q.opts}:null,correct:F.phase==='reveal'&&q?q.opts.indexOf(q.correct):null,res:F.phase==='reveal'?F.res:null};NET.send()};
-  const bar=(s,pct,txt)=>`<div style="display:grid;gap:4px;min-width:min(42vw,420px)"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${SIDES[s].i} ${SIDES[s].n}</span><span>${txt}</span></div><div style="height:22px;border-radius:999px;background:var(--line);overflow:hidden"><div style="height:100%;width:${pct}%;background:${SIDES[s].c};transition:width .6s"></div></div></div>`;
+  const ci=()=>F.q.opts.indexOf(F.q.correct);
+  const sync=()=>{if(!mine())return;const q=F.q,rv=F.phase==='reveal';
+    NET.final={phase:F.phase,qi:F.qi,total:FINALQ.length,score:F.score,q:q?{text:q.text,opts:q.opts}:null,owner:F.owner,act:F.act,picks:F.picks,correct:rv&&q?ci():null,win:rv?F.win:null};NET.send()};
   const scoreLine=()=>`<div class="vs" style="font-size:1.3em"><span class="side"><b style="color:${SIDES.m.c}">${F.score.m}</b> ${SIDES.m.i} ${SIDES.m.n}</span><span>ضد</span><span class="side">${SIDES.w.i} ${SIDES.w.n} <b style="color:${SIDES.w.c}">${F.score.w}</b></span></div>`;
-  /* لوحة الفريقين: الرجال يمين والحريم يسار، وكل لوحة تبيّن منو جاوب ومنو أخذ النقطة */
-  const panel=s=>{const a=answered(),k=counts(),rv=F.phase==='reveal',r=F.res;let st='',cls='';
-    if(rv&&r){if(r.live)st=`${r[s].ok} من ${r[s].n} صح · ${r[s].p}%`;
-      if(r.win===s||r.win==='tie'){cls='won';st+=' <b class="fpl">✓ +1</b>'}else if(r.win&&r.win!=='none')cls='lost'}
-    else if(F.phase==='q'&&NET.on&&k[s]>0){const dn=a[s]>=k[s];st=dn?'<b class="fok">✓ جاوبوا كلهم</b>':`جاوب ${a[s]} من ${k[s]}`;if(F.first===s)st+=' <b class="ffirst">⚡ الأسرع</b>';if(dn)cls='done'}
+  /* لوحة الفريقين: الرجال يمين والحريم يسار */
+  const panel=s=>{let st='',cls='';const p=F.picks[s];
+    if(F.phase==='reveal'){if(F.win===s){cls='won';st='جوابهم صح <b class="fpl">✓ +1</b>'}else if(p!=null){cls='lost';st='✕ جوابهم غلط'}else if(F.win&&F.win!=='none')cls='lost'}
+    else if(F.act===s){cls='turn';st=F.phase==='steal'?'⚡ الفرصة لهم الحين':'⏳ دورهم، يتشاورون'}
+    else if(p!=null){cls='lost';st='✕ جوابهم غلط'}
+    else st='ينتظرون';
     return `<div class="fpan ${cls}" style="--c:${SIDES[s].c}"><span class="fic">${SIDES[s].i}</span><span class="fnm">${SIDES[s].n}</span><b class="fsc">${F.score[s]}</b><span class="fst">${st||'&nbsp;'}</span></div>`};
   const lobby=()=>{const k=counts();
     stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,80px)">${SIDES.m.i} فريق الرجال ضد فريق الحريم ${SIDES.w.i}</h2>
-     <p class="lead">${FINALQ.length} سؤال. الكل يجاوب من تلفونه، وبعد كل سؤال الفريق اللي نسبة الصح فيه أعلى ياخذ النقطة.</p><p class="lead" style="color:var(--red);font-weight:800">⏱️ 15 ثانية لكل سؤال · 🚫 ممنوع الغش وممنوع تسألون الذكاء الاصطناعي</p>
-     ${NET.on?`<div class="vs"><span class="side">🧔 فريق الرجال: <b>${k.m}</b> تلفون</span><span class="side">🧕 فريق الحريم: <b>${k.w}</b> تلفون</span></div><p class="lead">التلفونات المتصلة يطلع فيها سؤال: فريق الرجال ولا فريق الحريم؟ اللي ما دخل يصوّر الباركود من زر «التلفونات».</p>`:'<p class="lead">بدون تلفونات: يرفعون إيدهم، وانت تختار من جاوب صح.</p>'}
+     <p class="lead">${FINALQ.length} سؤال بالدور: سؤال للحريم وسؤال للرجال. الفريق يتشاور ويختار جواب واحد من أي تلفون. جواب صح = نقطة، وجواب غلط = الفرصة تروح للفريق الثاني.</p><p class="lead" style="color:var(--red);font-weight:800">⏱️ ${T1} ثانية لكل سؤال · 🚫 ممنوع الغش وممنوع تسألون الذكاء الاصطناعي</p>
+     ${NET.on?`<div class="vs"><span class="side">🧔 فريق الرجال: <b>${k.m}</b> تلفون</span><span class="side">🧕 فريق الحريم: <b>${k.w}</b> تلفون</span></div><p class="lead">التلفونات المتصلة يطلع فيها سؤال: فريق الرجال ولا فريق الحريم؟ يكفي تلفون واحد لكل فريق.</p>`:'<p class="lead">بدون تلفونات: الفريق يقول جوابه وانت تضغطه على الشاشة.</p>'}
      <button class="btn primary xl" id="fgo">ابدأ التحدي</button></div>`;
     $('fgo').onclick=()=>{F.qi=-1;next()}};
   function next(){F.qi++;if(F.qi>=FINALQ.length)return end();const r=FINALQ[F.qi];
-    F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};NET.hq={tag:'التحدي الأخير',q:r[0],a:r[1]};F.ans=new Map();F.res=null;F.manual=false;F.first=null;F.phase='q';
-    draw();say(F.q.text);timerStart(15,'qt',reveal);sync()}
-  function draw(){if(!mine())return;const q=F.q,a=answered(),k=counts(),rv=F.phase==='reveal';
-    const live=NET.on&&(k.m+k.w)>0;
+    F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};NET.hq={tag:'التحدي الأخير',q:r[0],a:r[1]};
+    F.owner=F.act=(F.qi%2===0?'w':'m');F.picks={};F.win=null;F.phase='q';
+    draw();say(F.q.text);timerStart(T1,'qt',timeout);sync()}
+  function timeout(){if(!mine())return;if(F.phase==='q')toSteal();else if(F.phase==='steal')finish('none')}
+  function toSteal(){F.phase='steal';F.act=other(F.owner);draw();timerStart(T2,'qt',timeout);sync();setTimeout(()=>{if(mine()&&F.phase==='steal')sfx.buzz()},700)}
+  function finish(w){timerStop();hush();F.phase='reveal';F.win=w;if(w==='m'||w==='w')F.score[w]++;draw();sync()}
+  function answer(side,i){if(!mine()||(F.phase!=='q'&&F.phase!=='steal')||side!==F.act||F.picks[side]!=null||!(i>=0&&i<3))return;
+    if(Object.values(F.picks).includes(i))return;F.picks[side]=i;
+    if(i===ci()){bigOK();finish(side)}else{bigX();if(F.phase==='q')toSteal();else finish('none')}}
+  function draw(){if(!mine())return;const q=F.q,rv=F.phase==='reveal',c=ci();
+    const who=i=>{const s=['m','w'].find(x=>F.picks[x]===i);return s?' '+SIDES[s].i:''};
     stage.innerHTML=`<div class="center" style="gap:clamp(10px,1.6vh,20px)">
       <div class="fboard">${panel('m')}<div class="fmid"><span class="tag" style="background:var(--ink);color:#fff;border-radius:999px;padding:3px 16px">سؤال ${F.qi+1} من ${FINALQ.length}</span>${rv?'':'<span class="timer" id="qt"></span>'}</div>${panel('w')}</div>
       <div class="qtext">${esc(q.text)}</div>
-      <div class="xopts" style="width:min(100%,1000px)">${q.opts.map((o,i)=>`<button class="btn ${rv?(o===q.correct?'yes':'no'):''}" data-i="${i}" disabled>${esc(o)}</button>`).join('')}</div>
-      ${rv?`<h2 style="font-size:clamp(24px,3vw,46px)">${F.res&&F.res.win?(F.res.win==='tie'?'تعادل! نقطة للفريقين':F.res.win==='none'?'ولا حد جاوب صح':'النقطة لـ'+SIDES[F.res.win].n+' '+SIDES[F.res.win].i):''}</h2>`
-         +(F.res&&!F.res.win?`<div class="row"><span class="hint" style="width:100%">من جاوب صح؟</span><button class="btn" id="mm" style="border-color:${SIDES.m.c}">🧔 فريق الرجال</button><button class="btn" id="mw" style="border-color:${SIDES.w.c}">🧕 فريق الحريم</button><button class="btn" id="mb">الفريقين</button><button class="btn" id="mn">ولا حد</button></div>`:'')
-         +`<div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
-       :(live?'':'<p class="lead">✋ يرفعون إيدهم ويجاوبون، وبعدين اضغط «أظهر الجواب»</p>')
-         +`<div class="row"><button class="btn primary xl" id="frev">أظهر الجواب</button><button class="btn" id="fagain">🔁 عيد السؤال</button></div>`}
+      <div class="xopts" style="width:min(100%,1000px)">${q.opts.map((o,i)=>{const pk=who(i),ok=i===c;return `<button class="btn ${rv&&ok?'yes':(pk&&!ok)||(rv&&!ok)?'no':''}" data-i="${i}" ${rv||pk?'disabled':''}>${esc(o)}${pk}</button>`}).join('')}</div>
+      ${rv?`<h2 style="font-size:clamp(24px,3vw,46px)">${F.win==='none'?'ولا حد أخذ النقطة':'النقطة لـ'+SIDES[F.win].n+' '+SIDES[F.win].i}</h2><div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
+       :`<p class="lead">📱 ${SIDES[F.act].n} يختارون جوابهم من التلفون. ما عندهم تلفون؟ اضغط جوابهم هنا.</p><div class="row"><button class="btn" id="fagain">🔁 عيد السؤال</button><button class="btn" id="frev">أظهر الجواب بدون نقاط</button></div>`}
     </div>`;
     if($('qt'))tDraw();
-    if($('frev'))$('frev').onclick=reveal;
-    if($('fagain'))$('fagain').onclick=()=>{timerStart(15,'qt',reveal);say(q.text,true)};
-    if($('fnext'))$('fnext').onclick=next;
-    const man=w=>{if(w==='m'||w==='b')F.score.m++;if(w==='w'||w==='b')F.score.w++;F.res.win=w==='b'?'tie':w==='n'?'none':w;if(w!=='n')bigOK();draw();sync()};
-    if($('mm')){$('mm').onclick=()=>man('m');$('mw').onclick=()=>man('w');$('mb').onclick=()=>man('b');$('mn').onclick=()=>man('n')}}
-  function reveal(){if(!mine()||F.phase!=='q')return;timerStop();hush();F.phase='reveal';
-    const r={m:{n:0,ok:0,p:0},w:{n:0,ok:0,p:0},live:false,win:null};const ci=F.q.opts.indexOf(F.q.correct);
-    NET.conns.forEach(c=>{if(!c.fside)return;r[c.fside].n++;if(F.ans.get(c)===ci)r[c.fside].ok++});
-    ['m','w'].forEach(s=>{r[s].p=r[s].n?Math.round(100*r[s].ok/r[s].n):0});
-    r.live=(r.m.n+r.w.n)>0&&F.ans.size>0;
-    if(r.live&&r.m.n&&r.w.n){if(r.m.p>r.w.p){r.win='m';F.score.m++}else if(r.w.p>r.m.p){r.win='w';F.score.w++}else{r.win='tie';F.score.m++;F.score.w++}
-      if(r.m.ok+r.w.ok>0)bigOK();else bigX()}
-    F.res=r;draw();sync()}
+    stage.querySelectorAll('.xopts [data-i]').forEach(b=>b.onclick=()=>answer(F.act,+b.dataset.i));
+    if($('frev'))$('frev').onclick=()=>finish('none');
+    if($('fagain'))$('fagain').onclick=()=>{timerStart(F.phase==='steal'?T2:T1,'qt',timeout);say(q.text,true)};
+    if($('fnext'))$('fnext').onclick=next}
   function end(){F.phase='end';timerStop();const m=F.score.m,w=F.score.w,win=m>w?'m':w>m?'w':'tie';
     stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,84px)">${win==='tie'?'تعادل! 🤝':'الفوز لـ'+SIDES[win].n+' '+SIDES[win].i+' 🎉'}</h2>${scoreLine()}
       <div class="row"><button class="btn primary xl" id="fp">التتويج</button><button class="btn" id="fh">رجوع للجولات</button></div></div>`;
     $('fp').onclick=()=>go('podium');$('fh').onclick=()=>go('hub');sfx.win();burst();setTimeout(burst,700);NET.final={phase:'end',score:F.score,win,total:FINALQ.length};NET.send()}
-  NET.onFinal=()=>{if(!mine())return;if(F.phase==='lobby')lobby();else if(F.phase==='q')draw()};
-  NET.onFinalAns=(c,qi,i)=>{if(!mine()||F.phase!=='q'||qi!==F.qi||!c.fside||!(i>=0&&i<3)||F.ans.has(c))return;F.ans.set(c,i);sfx.flip();
-    const k=counts(),a=answered();if(!F.first&&k[c.fside]>0&&a[c.fside]>=k[c.fside]){F.first=c.fside;sfx.buzz()}draw();if(k.m+k.w>0&&a.m>=k.m&&a.w>=k.w)setTimeout(()=>{if(mine()&&F.phase==='q')reveal()},600)};
+  NET.onFinal=()=>{if(!mine())return;if(F.phase==='lobby')lobby()};
+  NET.onFinalAns=(c,qi,i)=>{if(!mine()||qi!==F.qi||!c.fside)return;answer(c.fside,i)};
   lobby();sync()},
-
 podium(){head('التتويج','الترتيب النهائي');showTurn(false);
   const r=[...S.teams].sort((a,b)=>b.score-a.score),top=r.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
   stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4.4vw,72px)">مبروك لـ${esc(r[0].name)}</h2>
