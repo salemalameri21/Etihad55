@@ -613,10 +613,10 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
    <div class="qtop"><span class="tag">${tag}</span>${kid?'<span class="kid">الصغار يجاوبون أول</span>':''}${who?`<span>${who}</span>`:''}${B?'<span class="ph">📱 زر الأسرع شغّال</span>':''}<span class="pts">${pts} نقطة</span><span class="timer" id="qt"></span></div>
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
    <div class="buzz" id="bz" ${showBz?'':'hidden'}></div>
-   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn dark" id="wrong">✕ جواب خطأ</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip" title="يشيل السؤال من اللوحة، ونفس الفريق يختار غيره">تخطّي السؤال (يتشال)</button>${big?'':'<button class="btn" id="rd">اقرأ السؤال</button>'}</div>`);
+   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip" title="يشيل السؤال من اللوحة، ونفس الفريق يختار غيره">تخطّي السؤال (يتشال)</button></div>`);
   ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=()=>{closeM();onSkip&&onSkip()};$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big){$('rd').onclick=()=>say(q,true);say(q)}
+  $('qx').onclick=closeM;$('skip').onclick=()=>{closeM();onSkip&&onSkip()};$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big)say(q)
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
   const big1=(t,sub)=>`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>${sub}</small></span></div>`;
@@ -648,13 +648,16 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
   if(B)NET.onBuzz=id=>{if(!live()||!B.armed||doneId!=null||phase==='owner')return;if(B.queue.includes(id)||L.includes(id))return;
       const had=NET.cur();B.queue.push(id);if(had==null){timerStop();sfx.buzz()}else sfx.flip();render();NET.send()};
   render();if(B)NET.send();
-  const reveal=()=>{timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;$('bz').hidden=true;const act=$('qact');markOpts();
+  const reveal=()=>{
+    if(phase==='owner'&&doneId==null&&mode==='award'){timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;markOpts();$('qact').innerHTML='';const t=team(owner);
+      $('bz').innerHTML=`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>جوابهم مثل الجواب؟</small></span></div><div class="row"><button class="btn good xl" id="oky">✓ صح</button><button class="btn dark xl" id="okn">✕ غلط</button></div>`;
+      $('oky').onclick=()=>win(owner);$('okn').onclick=()=>{bigX();closeM();onDone(null)};return}
+    timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;$('bz').hidden=true;const act=$('qact');markOpts();
     if(mode==='judge'){act.innerHTML=`<button class="btn good xl" id="jy">جواب صحيح</button><button class="btn dark xl" id="jn">جواب خطأ</button>`;
       $('jy').onclick=()=>{closeM();bigOK();onDone(true)};$('jn').onclick=()=>{closeM();bigX();onDone(false)}}
     else{act.innerHTML=`<span class="hint" style="width:100%">من جاوب صح؟</span>${chips()}<button class="btn" id="none">ما حد جاوب</button>`;
       onChips(act,id=>{closeM();addScore(id,pts,true);bigOK();onDone(id)});$('none').onclick=()=>{closeM();onDone(null)};}};
   $('rev').onclick=reveal;
-  $('wrong').onclick=()=>{if(curId()!=null)wrongCur();else bigX()};
   if(o)$('qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=curId();
     if(b.dataset.o===a){if(c!=null)win(c);else{bigOK();reveal()}}
     else{b.disabled=true;b.classList.add('no');if(c!=null)wrongCur();else bigX()}})}
