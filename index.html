@@ -200,6 +200,24 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .opts .btn.no{background:#eee;border-color:var(--line);color:var(--mute);text-decoration:line-through}
 .bigx{position:fixed;inset:0;display:grid;place-items:center;z-index:41;pointer-events:none;font-family:var(--display);font-size:min(70vh,70vw);line-height:1;color:#fff;text-shadow:0 10px 0 rgba(0,0,0,.25);animation:bx 1.1s forwards}
 .flash{position:fixed;inset:0;z-index:40;pointer-events:none;animation:fl 1.1s forwards}
+.steal{position:fixed;inset:0;z-index:45;background:rgba(20,20,20,.92);display:grid;place-items:center;direction:ltr}
+.stbox{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,50px);font-family:var(--display);width:100%;padding:16px}
+.stt{position:relative;direction:rtl;background:#fff;color:var(--ink);border:5px solid var(--c);border-radius:22px;padding:clamp(14px,2.4vw,30px);width:min(34vw,360px);text-align:center;display:grid;gap:6px;justify-items:center}
+.stt small{font-family:var(--body);font-weight:800;font-size:1em;color:var(--mute)}
+.stav{font-size:clamp(34px,5vw,70px);width:1.6em;height:1.6em;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}
+.stt b{font-size:clamp(20px,2.6vw,40px);font-weight:400}
+.stsc{font-size:clamp(40px,6vw,90px);line-height:1}
+.stp{direction:ltr;unicode-bidi:isolate;white-space:nowrap;position:absolute;top:-1em;left:50%;transform:translateX(-50%);font-style:normal;font-size:clamp(44px,7vw,110px);line-height:1;opacity:0;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.stp.minus{color:#ff5a6e}.stp.plus{color:#49e08a}
+.stp.go{opacity:1;animation:stpop .7s}
+@keyframes stpop{0%{opacity:0;transform:translate(-50%,40px) scale(.4)}60%{opacity:1;transform:translate(-50%,-6px) scale(1.2)}100%{transform:translate(-50%,0) scale(1)}}
+.stmid{position:relative;flex:1;max-width:240px;min-width:60px;height:90px}
+.stcoin{position:absolute;left:0;top:50%;width:clamp(48px,6vw,84px);aspect-ratio:1;margin-top:-42px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:clamp(20px,2.6vw,38px);border:4px solid #fff;opacity:0}
+.stcoin.go{animation:stfly .9s ease-in forwards}
+@keyframes stfly{0%{opacity:1;left:-30%;transform:scale(.6)}50%{opacity:1;transform:scale(1.25) translateY(-40px)}100%{opacity:0;left:100%;transform:scale(.7)}}
+.stt.hit{animation:shake .45s;border-color:#ff5a6e}
+.stt.win{animation:stwin .5s}
+@keyframes stwin{50%{transform:scale(1.1)}}
 .flash.ok{background:radial-gradient(circle,rgba(0,150,60,.75),rgba(0,115,47,.9))}
 .flash.bad{background:radial-gradient(circle,rgba(240,40,60,.75),rgba(180,10,30,.9))}
 @keyframes fl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
@@ -582,6 +600,17 @@ try{speechSynthesis.getVoices()}catch(e){}
 function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
   const d=document.createElement('div');d.className='bigx';d.textContent=ok?'✓':'✕';document.body.appendChild(d);setTimeout(()=>{f.remove();d.remove()},1150);
   if(ok)burst();else{const c=document.querySelector('#modal.on .qcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}}
+/* الخطف: المخطوف منهم يسار، واللي خطفوا يمين، والنقاط تطير بينهم */
+function stealAnim(fromId,toId,pts,cb){const a=team(fromId),b=team(toId);if(!a||!b){cb&&cb();return}
+  const sa=a.score,sb=b.score,card=(t,cls,cap,sign)=>`<div class="stt ${cls}" style="--c:${t.color}"><i class="stp ${sign<0?'minus':'plus'}">${sign<0?'−':'+'}${pts}</i><small>${cap}</small><span class="stav">${ic(t)}</span><b>${esc(t.name)}</b><span class="stsc">${t.score}</span></div>`;
+  const o=document.createElement('div');o.className='steal';
+  o.innerHTML=`<div class="stbox">${card(a,'vic','انخطف منهم',-1)}<div class="stmid"><span class="stcoin">${pts}</span></div>${card(b,'tak','خطفوا',1)}</div>`;
+  document.body.appendChild(o);const q=s=>o.querySelector(s);
+  const count=(el,from,to)=>{const n=10;let k=0;const id=setInterval(()=>{k++;el.textContent=Math.round(from+(to-from)*k/n);if(k>=n)clearInterval(id)},45)};
+  setTimeout(()=>{addScore(fromId,-pts,true);sfx.bad();q('.vic').classList.add('hit');q('.minus').classList.add('go');count(q('.vic .stsc'),sa,sa-pts)},600);
+  setTimeout(()=>{q('.stcoin').classList.add('go');sfx.flip()},1300);
+  setTimeout(()=>{addScore(toId,pts,true);sfx.ok();q('.tak').classList.add('win');q('.plus').classList.add('go');count(q('.tak .stsc'),sb,sb+pts);burst()},2200);
+  setTimeout(()=>{o.remove();cb&&cb()},4300)}
 function bigX(){feedback(false)}
 function bigOK(){feedback(true)}
 function hearts(){tone(659,.2,'sine',.15);tone(784,.2,'sine',.15,.15);tone(1047,.4,'sine',.15,.3);
@@ -855,7 +884,7 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
     if(w.steal){openM(topRow+`<div class="row" id="vic">${chips([t.id])}<button class="btn" id="no">نسامحهم</button></div>`);
-      onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=()=>{hearts();done()};again();return}
+      onChips($('vic'),id=>{closeM();stealAnim(id,t.id,w.steal,nextTurn)});$('no').onclick=()=>{hearts();done()};again();return}
     const word=w.words?ACT[Math.floor(Math.random()*ACT.length)]:null;
     if(word){NET.hq={tag:'تمثيل صامت',q:'الكلمة اللي يمثّلها',a:word};NET.send()}
     openM(topRow+`${word?'<div class="row" id="wd"><button class="btn dark" id="wshow">👁 أظهر الكلمة للممثل بس</button></div>':''}<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
