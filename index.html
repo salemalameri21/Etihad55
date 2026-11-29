@@ -898,7 +898,10 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
   stage.innerHTML=`<div class="center"><div class="wheelwrap"><svg id="wh" viewBox="0 0 200 200" role="img" aria-label="عجلة التحديات"><circle cx="100" cy="100" r="99" fill="#141414"/>${segs}<circle cx="100" cy="100" r="13" fill="#D9A21B" stroke="#141414" stroke-width="2"/></svg></div>
    <button class="btn primary xl" id="spin">لفّ العجلة</button></div>`;
   let rot=0,busy=false;
-  $('spin').onclick=()=>{if(busy)return;busy=true;const i=Math.floor(Math.random()*n),mid=i*a+a/2;
+  $('spin').onclick=()=>{if(busy)return;busy=true;
+    /* توزيع عادل: كل الخانات تطلع مرة قبل ما يتكرر أي وحدة */
+    let bag=S.used.wheel=(S.used.wheel||[]).filter(x=>x<n);if(!bag.length){bag=S.used.wheel=[...Array(n).keys()].filter(x=>x!==S.wLast);if(!bag.length)bag=S.used.wheel=[...Array(n).keys()]}
+    const i=bag.splice(Math.floor(Math.random()*bag.length),1)[0];S.wLast=i;save();const mid=i*a+a/2;
     rot=Math.ceil(rot/360)*360+360*5+(360-mid)+(Math.random()-.5)*a*.6;$('wh').style.transform=`rotate(${rot}deg)`;
     for(let k=0;k<16;k++)setTimeout(sfx.tick,k*k*16);
     setTimeout(()=>{busy=false;challenge(WHEEL[i])},4800)};
