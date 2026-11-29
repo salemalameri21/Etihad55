@@ -2,9 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مسابقة عيد الاتحاد 55</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيد الاتحاد 55">
 <link rel="apple-touch-icon" href="icon.png">
@@ -262,6 +263,12 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   :root:-webkit-full-screen .rail{padding-top:76px}
 }
 body.fs-touch .rail{padding-top:76px}
+/* مفتوحة كتطبيق: الأخضر والأحمر يمتدون تحت شريط الساعة بدل الشريط الأبيض */
+@supports (padding-top:env(safe-area-inset-top)){
+  .top{padding-top:calc(10px + env(safe-area-inset-top))}
+  .rail{padding-top:calc(14px + env(safe-area-inset-top))}
+  #scores{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
