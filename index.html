@@ -487,7 +487,7 @@ const FINALQ=[
 ];
 const ACT=['صقّار يطيّر صقره','غوّاص يدوّر لولو','يصب قهوة للضيوف','يركب جمل','يطبخ هريس','يلعب كورة','يسوق موتر','يرقص عيّالة','يسبح في البحر','يصيد سمك','يحلب ناقة','طيارة','يغسل الموتر','يكوي الكندورة','يصوّر سلفي','يلعب بلايستيشن','يرفع العلم','يقص شعر','يصلّي','يتصل بالتلفون'];
 const WHEEL=[
- {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'واحد من الفريق يجي يشوف الكلمة بروحه، ويمثّلها بدون صوت، وفريقه يخمّن.',time:45,pts:150,words:true},
+ {e:'🧠',s:'سؤال سريع',l:'سؤال',quick:100},
  {e:'🎁',s:'هدية',l:'هدية',d:'مبروك! 100 نقطة بدون أي تحدي.',gift:100},
  {e:'🎤',s:'النشيد',l:'النشيد',d:'الفريق كله يوقف وينشد النشيد الوطني بصوت واحد.',time:60,pts:150},
  {e:'⚡',s:'سؤال دبل',l:'سؤال دبل',quick:200},
@@ -827,7 +827,7 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     setTimeout(()=>{busy=false;challenge(WHEEL[i])},4800)};
   function done(){closeM();nextTurn()}
   function challenge(w){const t=cur(),who=`${ic(t)} ${esc(t.name)}`;
-    if(w.quick){const q=drawQuick();return ask({tag:'⚡ سؤال دبل',who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
+    if(w.quick){const q=drawQuick();return ask({tag:w.e+' '+w.s,who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
     const topRow=`<button class="qx" id="wx" aria-label="سكّر وعيد اللفّة">✕</button><div class="qtop"><span class="tag">${w.e} ${w.s}</span><span>${who}</span><span class="pts">${w.gift||w.steal||w.pts} نقطة</span>${w.time?'<span class="timer" id="qt"></span>':''}</div><div class="qdesc">${w.d}</div>`;
     const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
