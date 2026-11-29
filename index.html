@@ -673,7 +673,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
   const curId=()=>phase==='owner'?owner:(B?NET.cur():null);
   const render=()=>{if(!showBz||!live())return;const el=$('bz');let h='';
     if(doneId!=null){const w=team(doneId);h=w?big1(w,'جواب صحيح ✓ +'+pts):''}
-    else if(phase==='owner'){const t=team(owner);h=big1(t,'دورهم، يجاوبون أول',[...NET.conns].some(c=>c.isHost)?YN:'')}
+    else if(phase==='owner'){const t=team(owner);h=big1(t,'دورهم، يجاوبون أول','')}
     else if(B){const c=NET.cur(),t=c!=null?team(c):null;
       if(t)h=big1(t,'ضغطوا أول، يجاوبون الحين',YN);
       else if(B.armed)h=`<div class="bzwait">${owner!=null?'✋ الفرصة للباقين. ':''}📱 أول فريق يضغط الزر يجاوب</div>`;
