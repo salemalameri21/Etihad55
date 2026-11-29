@@ -561,6 +561,12 @@ function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div'
   if(ok)burst();else{const c=document.querySelector('#modal.on .qcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}}
 function bigX(){feedback(false)}
 function bigOK(){feedback(true)}
+function hearts(){tone(659,.2,'sine',.15);tone(784,.2,'sine',.15,.15);tone(1047,.4,'sine',.15,.3);
+  const d=document.createElement('div');d.className='bigx';d.style.cssText='font-size:min(12vh,12vw);color:#fff;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle,rgba(214,69,127,.85),rgba(160,30,80,.9))';
+  d.innerHTML='<div style="font-size:3em;line-height:1">💖</div><div>قلوبكم طيبة</div>';document.body.appendChild(d);setTimeout(()=>d.remove(),1700);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:40},()=>({x:Math.random()*c.width,y:c.height+Math.random()*200,v:2+Math.random()*3,s:20+Math.random()*30}));const t0=performance.now();
+  (function f(t){x.clearRect(0,0,c.width,c.height);x.font='30px serif';P.forEach(p=>{p.y-=p.v;x.font=p.s+'px serif';x.fillText('❤️',p.x,p.y)});if(t-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
   const col=['#D8102A','#00732F','#141414','#FFFFFF','#D9A21B'],P=Array.from({length:120},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*26,vy:-Math.random()*22-4,w:6+Math.random()*8,h:9+Math.random()*9,r:Math.random()*6,c:col[Math.floor(Math.random()*5)]}));
   const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.8;p.vx*=.98;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
@@ -826,7 +832,7 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
     if(w.steal){openM(topRow+`<div class="row" id="vic">${chips([t.id])}<button class="btn" id="no">نسامحهم</button></div>`);
-      onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=done;again();return}
+      onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=()=>{hearts();done()};again();return}
     const word=w.words?ACT[Math.floor(Math.random()*ACT.length)]:null;
     if(word){NET.hq={tag:'تمثيل صامت',q:'الكلمة اللي يمثّلها',a:word};NET.send()}
     openM(topRow+`${word?'<div class="row" id="wd"><button class="btn dark" id="wshow">👁 أظهر الكلمة للممثل بس</button></div>':''}<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
