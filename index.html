@@ -613,7 +613,12 @@ function say(txt,force){if((!S.read&&!force)||!('speechSynthesis' in window))ret
   const u=new SpeechSynthesisUtterance(String(txt).replace(/\.\.\./g,' ').replace(/[«»]/g,''));
   const vs=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)),v=vs.find(v=>/maged|majed|hamdan|naayf|hamed|tarik|male/i.test(v.name))||vs[0];
   if(v)u.voice=v;u.lang=v?v.lang:'ar-SA';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{speechSynthesis.cancel()}catch(e){}}
+let QA=null;
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(QA){QA.pause();QA=null}}catch(e){}}
+/* صوت راشد المسجّل، وإذا ما لقاه يقرا بصوت الجهاز */
+function playQ(src,txt,force){if(!S.read&&!force)return;hush();if(!src)return say(txt,force);
+  let done=false;const fb=()=>{if(done)return;done=true;say(txt,force)};
+  try{const a=QA=new Audio(src);a.onerror=fb;a.play().catch(fb)}catch(e){fb()}}
 try{speechSynthesis.getVoices()}catch(e){}
 function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
   const d=document.createElement('div');d.className='bigx';d.textContent=ok?'✓':'✕';document.body.appendChild(d);setTimeout(()=>{f.remove();d.remove()},1150);
@@ -719,7 +724,7 @@ function phonesModal(){if(!NET.on)return;
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
-function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip}){
+function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip,audio}){
   const o=opts?[...opts].sort(()=>Math.random()-.5):null;
   const tok={};
   if(owner!=null&&!team(owner))owner=null;
@@ -734,7 +739,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
    <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button></div>`);
   ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big)say(q)
+  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)playQ(audio,q,true)};if(!big)playQ(audio,q)
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
   const big1=(t,sub,btns)=>`<div class="bzrow" style="--c:${t.color}"><div class="bzt"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<small>${sub}</small></span></div>${btns?`<div class="bzb">${btns}</div>`:''}</div>`;
@@ -819,7 +824,7 @@ board(){head('لوحة التحدي','صاحب الدور يختار ويجاو�
   for(let r=0;r<5;r++)BOARD.forEach((c,ci)=>{h+=`<button class="cell ${u[ci+'-'+r]?'used':''}" data-c="${ci}" data-r="${r}">${(r+1)*100}</button>`});
   stage.innerHTML=h+'</div></div>';
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,r=+b.dataset.r,it=BOARD[c].q[r];
-    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()},onSkip(){u[c+'-'+r]=1;save();b.classList.add('used')}})})},
+    ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,audio:'audio/b'+(c*5+r+1)+'.mp3',onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()},onSkip(){u[c+'-'+r]=1;save();b.classList.add('used')}})})},
 
 xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعادل يعيدون');showTurn(false);
   const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null,league:!!league,winId:null};
