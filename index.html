@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مسابقة عيد الاتحاد 55</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عيد الاتحاد 55">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -982,6 +987,8 @@ $('nFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen()
 /* الآيباد: ننزّل الشعار تحت زر ✕ اللي يحطه سفاري في ملء الشاشة */
 const fsFix=()=>document.body.classList.toggle('fs-touch',!!(document.fullscreenElement||document.webkitFullscreenElement)&&navigator.maxTouchPoints>0&&innerWidth>720);
 ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,fsFix));
+/* مفتوحة من أيقونة الشاشة الرئيسية: هي أصلاً ملء الشاشة، فما نحتاج الزر */
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)$('nFull').hidden=true;
 $('nReset').onclick=()=>{openM(`<div class="qtext" style="font-size:clamp(24px,3vw,44px)">شو تبغى تصفّر؟</div><div class="row"><button class="btn primary" id="r1">النقاط والأسئلة بس</button><button class="btn dark" id="r2">كل شي، وأبدأ من جديد</button><button class="btn" id="r0">إلغاء</button></div>`);
   $('r0').onclick=closeM;
   $('r1').onclick=()=>{S.teams.forEach(t=>t.score=0);S.used={};S.turn=0;spDone=[];closeM();go(S.started?'hub':'setup')};
