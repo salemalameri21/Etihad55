@@ -431,18 +431,18 @@ const XOQ=[
 ['أي إمارة كل سواحلها على خليج عُمان؟','الفجيرة','الشارقة','رأس الخيمة']
 ];
 const FINALQ=[
-['في أي سنة انطلق مسبار الأمل للمريخ؟','2020','2019','2021'],
-['كم طول برج خليفة تقريباً؟','828 متر','728 متر','928 متر'],
-['كم نجمة في شعار دولة الإمارات؟','7','5','9'],
-['كم ساعة فرق التوقيت بين الإمارات وغرينتش؟','4 ساعات','3 ساعات','5 ساعات'],
-['شو أكبر جزيرة في الإمارات؟','أبو الأبيض','ياس','السعديات'],
+['في أي سنة قام اتحاد الإمارات؟','1971','1981','1961'],
+['في أي سنة انطلق مسبار الأمل للمريخ؟','2020','2017','2023'],
+['كم طول برج خليفة تقريباً؟','828 متر','528 متر','1028 متر'],
+['من هو أول رائد فضاء إماراتي؟','هزاع المنصوري','سلطان النيادي','محمد الملا'],
+['في أي إمارة جبل جيس؟','رأس الخيمة','الفجيرة','عجمان'],
 ['متحف اللوفر أبوظبي على أي جزيرة؟','السعديات','ياس','الريم'],
 ['منطقة الظفرة في أي إمارة؟','أبوظبي','دبي','الشارقة'],
-['كم عضو في المجلس الوطني الاتحادي؟','40','30','50'],
+['أي إمارة فيها مدينة كلباء؟','الشارقة','الفجيرة','رأس الخيمة'],
+['كم ساعة فرق التوقيت بين الإمارات ولندن (غرينتش)؟','4 ساعات','2 ساعة','6 ساعات'],
 ['شو أسرع طير في العالم؟','الشاهين','النسر','الحبارى'],
-['كم كوكب في المجموعة الشمسية؟','8','9','7'],
-['كم عظمة في جسم الإنسان الكبير؟','206','300','186'],
-['أي إمارة فيها مدينة كلباء؟','الشارقة','الفجيرة','رأس الخيمة']
+['كم كوكب في المجموعة الشمسية؟','8','10','6'],
+['شو أطول نهر في العالم؟','النيل','الفرات','دجلة']
 ];
 const WHEEL=[
  {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'المقدّم يهمس بكلمة لواحد من الفريق. يمثّلها بدون صوت وفريقه يخمّن.',time:45,pts:150},
@@ -702,24 +702,41 @@ board(){head('لوحة التحدي','صاحب الدور يختار ويجاو�
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,r=+b.dataset.r,it=BOARD[c].q[r];
     ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()},onSkip(){u[c+'-'+r]=1;save();b.classList.add('used')}})})},
 
-xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لكل فريق');showTurn(false);
-  const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null};
+xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لكل فريق');showTurn(false);
+  const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null,league:!!league,winId:null};
   const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  const TEMP={'-1':{id:-1,name:'الرجال',icon:'🧔',color:'#1F6FB5'},'-2':{id:-2,name:'الحريم',icon:'🧕',color:'#D6457F'}},tm=id=>id<0?TEMP[id]:team(id);
+  const tm=id=>team(id);
+  const L0=()=>S.xoT&&!S.xoT.done&&S.xoT.on;
+  const nextT=()=>{const T=S.xoT;while(T.next<S.teams.length&&S.teams[T.next].id===T.champ)T.next++;return S.teams[T.next]};
+  const playLeague=()=>{const T=S.xoT,c=team(T.champ),n=nextT();if(!c||!n){T.done=true;save();return V.xo()}go('xo');V.xo([c.id,n.id],true)};
   const mine=()=>S.view==='xo'&&NET.xoG===g;NET.xoG=g;
   const L=i=>i===0?'X':'O';
   const sync=()=>{if(!mine())return;NET.xo=(g.p.length===2&&g.p[0]>0)?{players:{X:g.p[0],O:g.p[1]},board:g.cells.map(c=>c===null?'':L(c)),turn:L(g.cur),over:g.over,msg:g.msg.replace(/<[^>]*>/g,''),line:g.line,
     q:g.q?{text:g.q.text,opts:g.q.opts,side:L(g.q.side),cell:g.q.cell,picked:g.q.picked,result:g.q.result,correct:g.q.result?g.q.correct:null}:null}:null;NET.send()};
   const usedQ=S.used.xoq=S.used.xoq||[];
   const drawQ=()=>{if(usedQ.length>=XOQ.length)usedQ.length=0;let i;do{i=Math.floor(Math.random()*XOQ.length)}while(usedQ.includes(i));usedQ.push(i);save();return XOQ[i]};
-  const pick=()=>{stage.innerHTML=`<div class="center"><h2 style="font-size:2.4em">${g.p.length?'ومن اللي يتحدّاهم؟':'اختاروا فريقين للمواجهة'}</h2><p class="lead">الفريق الأول يلعب X والثاني يلعب O.${NET.live()?' اللي عندهم تلفونات متصلة يلعبون منها.':''}</p><div class="row">${chips(g.p)}</div>${g.p.length?'':'<button class="btn dark" id="mw">الرجال ضد الحريم (تحدي للمتعة بدون نقاط)</button>'}</div>`;
-    onChips(stage,id=>{g.p.push(id);if(g.p.length<2)pick();else{draw();sync()}});if($('mw'))$('mw').onclick=()=>{g.p=[-1,-2];draw();sync()}};
+  const pick=()=>{
+    if(!g.p.length&&!g.free){const T=S.xoT;
+      stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4vw,64px)">إكس-أو: الفائز يكمّل</h2>
+        <p class="lead">${esc(S.teams[0]?.name||'')} ضد ${esc(S.teams[1]?.name||'')}، واللي يفوز يواجه الفريق اللي بعده، لين يلعب الكل. الأخير الباقي هو بطل إكس-أو.${NET.live()?' اللي عندهم تلفونات يلعبون منها.':''}</p>
+        ${L0()?`<button class="btn primary xl" id="lgc">▶ كمّل: ${esc(team(T.champ)?.name||'')} ضد ${esc(nextT()?.name||'')}</button><button class="btn" id="lgs">ابدأ الدوري من جديد</button>`:`<button class="btn primary xl" id="lgs">▶ ابدأ الدوري</button>`}
+        <button class="btn" id="fr">مواجهة حرة (تختار فريقين)</button></div>`;
+      $('lgs').onclick=()=>{if(S.teams.length<2)return;S.xoT={on:true,champ:S.teams[0].id,next:1,done:false};save();playLeague()};
+      if($('lgc'))$('lgc').onclick=playLeague;$('fr').onclick=()=>{g.free=true;pick()};return}
+    stage.innerHTML=`<div class="center"><h2 style="font-size:2.4em">${g.p.length?'ومن اللي يتحدّاهم؟':'اختاروا فريقين للمواجهة'}</h2><p class="lead">الفريق الأول يلعب X والثاني يلعب O.</p><div class="row">${chips(g.p)}</div></div>`;
+    onChips(stage,id=>{g.p.push(id);if(g.p.length<2)pick();else{draw();sync()}})};
   const draw=()=>{if(!mine())return;const a=tm(g.p[0]),b=tm(g.p[1]);if(!a||!b){g.p=[];return pick()}
     const ph=id=>id>0&&NET.count(id)?' 📱':'';
     stage.innerHTML=`<div class="center"><div class="vs"><span class="side ${!g.over&&g.cur===0?'on':''}"><b style="color:var(--red)">X</b> ${ic(a)} ${esc(a.name)}${ph(a.id)}</span><span>ضد</span><span class="side ${!g.over&&g.cur===1?'on':''}"><b style="color:var(--green)">O</b> ${ic(b)} ${esc(b.name)}${ph(b.id)}</span></div>
      <div class="xo">${g.cells.map((c,i)=>`<button data-i="${i}" class="${c===0?'x':c===1?'o':''}" ${c!==null||g.over?'disabled':''} style="${g.line&&g.line.includes(i)?'background:#FFF4D6;border-color:var(--gold)':''}" aria-label="خانة ${i+1}">${c===0?'X':c===1?'O':`<small>${i+1}</small>`}</button>`).join('')}</div>
-     ${g.over?`<h2 style="font-size:2em">${g.msg}</h2><div class="row"><button class="btn primary" id="again">مواجهة جديدة</button><button class="btn" id="back">رجوع للجولات</button></div>`:`<p class="lead">${NET.count(g.p[g.cur])?'اختاروا الخانة من تلفونكم، أو قولوا رقمها.':'قولوا رقم الخانة من مكانكم، وإذا جاوبتوا صح تنحط علامتكم فيها.'}</p>`}</div>`;
-    if(g.over){$('again').onclick=()=>V.xo();$('back').onclick=()=>go('hub');return}
+     ${g.over?`<h2 style="font-size:2em">${g.msg}</h2><div class="row" id="xend"></div>`:`<p class="lead">${NET.count(g.p[g.cur])?'اختاروا الخانة من تلفونكم، أو قولوا رقمها.':'قولوا رقم الخانة من مكانكم، وإذا جاوبتوا صح تنحط علامتكم فيها.'}</p>`}</div>`;
+    if(g.over){const E=$('xend');
+      if(g.league){const T=S.xoT;
+        if(g.winId==null){E.innerHTML='<button class="btn primary xl" id="rep">🔁 إعادة المواجهة</button>';$('rep').onclick=()=>{go('xo');V.xo(g.p.slice(),true)}}
+        else if(T.done){const c=team(T.champ);E.innerHTML=`<h2 style="font-size:clamp(28px,3.4vw,54px);width:100%">🏆 بطل إكس-أو: ${esc(c?.name||'')}</h2><button class="btn primary" id="back">رجوع للجولات</button>`;$('back').onclick=()=>go('hub');sfx.win();burst()}
+        else{const c=team(T.champ),n=nextT();E.innerHTML=`<button class="btn primary xl" id="nx">المواجهة الجاية: ${esc(c?.name||'')} ضد ${esc(n?.name||'')}</button><button class="btn" id="back">رجوع للجولات</button>`;$('nx').onclick=playLeague;$('back').onclick=()=>go('hub')}}
+      else{E.innerHTML='<button class="btn primary" id="again">مواجهة جديدة</button><button class="btn" id="back">رجوع للجولات</button>';$('again').onclick=()=>{go('xo');V.xo()};$('back').onclick=()=>go('hub')}
+      return}
     stage.querySelectorAll('.xo button').forEach(btn=>btn.onclick=()=>tryPick(+btn.dataset.i))};
   const qhtml=()=>{const q=g.q,me=tm(g.p[q.side]);return `${q.result?'':'<button class="qx" id="xqx" aria-label="إلغاء السؤال">✕</button>'}<div class="qtop"><span class="tag" style="background:${q.side?'var(--green)':'var(--red)'}">${L(q.side)} · ${ic(me)} ${esc(me.name)}</span><span>خانة ${q.cell+1}</span><span class="pts">300 نقطة للفوز</span><span class="timer" id="qt">${T.left}</span></div>
      <div class="qtext">${esc(q.text)}</div>
@@ -735,15 +752,16 @@ xo(){head('إكس-أو','الفوز بـ300 نقطة، والتعادل 100 لك
   function answer(i){if(!mine()||!g.q||g.q.result)return;if(i!==-1&&!(i>=0&&i<3))return;
     timerStop();hush();const q=g.q,ok=i>=0&&q.opts[i]===q.correct;q.picked=i;q.result=ok?'ok':'bad';if(ok)bigOK();else bigX();
     if(ok){g.cells[q.cell]=q.side;const w=wins.find(l=>l.every(k=>g.cells[k]===q.side));const me=tm(g.p[q.side]);
-      if(w){g.over=true;g.line=w;g.msg='الفوز لـ'+esc(me.name)+' 🎉'}
+      if(w){g.over=true;g.line=w;g.winId=me.id;g.msg='الفوز لـ'+esc(me.name)+' 🎉';if(g.league&&S.xoT){S.xoT.champ=me.id;S.xoT.next++;if(!nextT())S.xoT.done=true;save()}}
       else if(g.cells.every(c=>c!==null)){g.over=true;g.msg='تعادل! 100 نقطة لكل فريق'}}
     showQ();sync();
     setTimeout(()=>{if(!mine())return;closeM();g.q=null;
       if(g.over){if(g.line){addScore(g.p[q.side],300,true);sfx.win()}else{addScore(g.p[0],100,true);addScore(g.p[1],100,true);sfx.ok()}}
       else g.cur=1-g.cur;draw();sync()},2400)}
+  if(preset&&preset.length===2&&team(preset[0])&&team(preset[1])){g.p=preset.slice();}
   NET.onXoPick=(id,cell)=>{if(!mine()||g.p.length<2||g.q)return;if(g.p.indexOf(id)!==g.cur)return;tryPick(cell)};
   NET.onXoAns=(id,i)=>{if(!mine()||!g.q||g.q.result)return;if(g.p.indexOf(id)!==g.q.side)return;answer(i)};
-  pick()},
+  if(g.p.length===2){draw();sync()}else pick()},
 
 wheel(){head('عجلة التحديات','كل فريق يلف العجلة في دوره');showTurn();
   const n=WHEEL.length,a=360/n,fills=['#D8102A','#FFFFFF','#00732F','#141414'];let segs='';
