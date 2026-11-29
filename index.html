@@ -485,8 +485,9 @@ const FINALQ=[
 ['كم كوكب في المجموعة الشمسية؟','8','10','6'],
 ['شو أطول نهر في العالم؟','النيل','الفرات','دجلة']
 ];
+const ACT=['صقّار يطيّر صقره','غوّاص يدوّر لولو','يصب قهوة للضيوف','يركب جمل','يطبخ هريس','يلعب كورة','يسوق موتر','يرقص عيّالة','يسبح في البحر','يصيد سمك','يحلب ناقة','طيارة','يغسل الموتر','يكوي الكندورة','يصوّر سلفي','يلعب بلايستيشن','يرفع العلم','يقص شعر','يصلّي','يتصل بالتلفون'];
 const WHEEL=[
- {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'المقدّم يهمس بكلمة لواحد من الفريق. يمثّلها بدون صوت وفريقه يخمّن.',time:45,pts:150},
+ {e:'🎭',s:'تمثيل صامت',l:'تمثيل',d:'واحد من الفريق يجي يشوف الكلمة بروحه، ويمثّلها بدون صوت، وفريقه يخمّن.',time:45,pts:150,words:true},
  {e:'🎁',s:'هدية',l:'هدية',d:'مبروك! 100 نقطة بدون أي تحدي.',gift:100},
  {e:'🎤',s:'النشيد',l:'النشيد',d:'الفريق كله يوقف وينشد النشيد الوطني بصوت واحد.',time:60,pts:150},
  {e:'⚡',s:'سؤال دبل',l:'سؤال دبل',quick:200},
@@ -826,7 +827,10 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
     if(w.steal){openM(topRow+`<div class="row" id="vic">${chips([t.id])}<button class="btn" id="no">نسامحهم</button></div>`);
       onChips($('vic'),id=>{addScore(id,-w.steal,true);addScore(t.id,w.steal);done()});$('no').onclick=done;again();return}
-    openM(topRow+`<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
+    const word=w.words?ACT[Math.floor(Math.random()*ACT.length)]:null;
+    if(word){NET.hq={tag:'تمثيل صامت',q:'الكلمة اللي يمثّلها',a:word};NET.send()}
+    openM(topRow+`${word?'<div class="row" id="wd"><button class="btn dark" id="wshow">👁 أظهر الكلمة للممثل بس</button></div>':''}<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
+    if(word)$('wshow').onclick=()=>{$('wd').innerHTML=`<div class="ans" style="font-size:clamp(30px,5vw,70px)">${esc(word)}</div>`;setTimeout(()=>{if($('wd'))$('wd').innerHTML='<span class="hint">انخفت الكلمة ✓</span>'},3500)};
     $('st').onclick=()=>{timerStart(w.time,'qt');$('ca').innerHTML=`<button class="btn good xl" id="y">نجحوا</button><button class="btn dark xl" id="nn">ما نجحوا</button>`;
       $('y').onclick=()=>{addScore(t.id,w.pts,true);bigOK();done()};$('nn').onclick=()=>{bigX();done()}}}},
 
