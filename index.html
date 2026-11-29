@@ -152,6 +152,17 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .hint{color:var(--mute);font-size:.85em;font-weight:500}
 
 /* إضافات */
+.bzrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;width:min(100%,900px);background:var(--c);color:#fff;border-radius:18px;padding:12px 14px 12px 18px;animation:pop .25s}
+.bzt{display:flex;align-items:center;gap:14px;font-size:clamp(20px,2.6vw,40px);font-weight:800;min-width:0}
+.bzt>span:last-child{display:grid;line-height:1.15;min-width:0}
+.bzt small{font-size:.5em;font-weight:700;opacity:.9}
+.bzt .bzav{width:2.1em;height:2.1em;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:.9em;flex:none}
+.bzt .bzav img.av{width:100%;height:100%}
+.bzb{display:flex;gap:10px}.bzb .btn{border-color:#fff;min-width:5.5em}
+.bzb .btn.good{background:#fff;color:var(--green)}.bzb .btn.dark{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.7)}
+#qact{border-top:2px solid var(--line);padding-top:clamp(10px,1.6vh,18px)}
+#qact:empty{display:none}
+#qact .btn:not(.primary){font-size:.85em;padding:.45em 1em;border-width:1.5px}
 .endr{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.85em}.endr:hover{background:#fff;color:var(--red)}
 .endr[hidden]{display:none}
 .hostqr{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:12px}
@@ -643,20 +654,21 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
    <div class="qtop"><span class="tag">${tag}</span>${kid?'<span class="kid">الصغار يجاوبون أول</span>':''}${who?`<span>${who}</span>`:''}${B?'<span class="ph">📱 زر الأسرع شغّال</span>':''}<span class="pts">${pts} نقطة</span><span class="timer" id="qt"></span></div>
    <div class="qtext ${big?'emoji':''}">${q}</div>${o?`<div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>`:''}<div class="ans" id="qa" hidden>${a}</div>
    <div class="buzz" id="bz" ${showBz?'':'hidden'}></div>
-   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip" title="يشيل السؤال من اللوحة، ونفس الفريق يختار غيره">تخطّي السؤال (يتشال)</button></div>`);
+   <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button></div>`);
   ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=()=>{closeM();onSkip&&onSkip()};$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big)say(q)
+  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)say(q,true)};if(!big)say(q)
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
-  const big1=(t,sub)=>`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>${sub}</small></span></div>`;
+  const big1=(t,sub,btns)=>`<div class="bzrow" style="--c:${t.color}"><div class="bzt"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<small>${sub}</small></span></div>${btns?`<div class="bzb">${btns}</div>`:''}</div>`;
+  const YN='<button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button>';
   const lockedHTML=()=>{const lk=L.filter(id=>team(id));return lk.length?`<div class="bzq">جاوبوا غلط:${lk.map(id=>{const x=team(id);return `<span class="chip dim" style="--c:${x.color}"><i>${ic(x)}</i>${esc(x.name)}</span>`}).join('')}</div>`:''};
   const curId=()=>phase==='owner'?owner:(B?NET.cur():null);
   const render=()=>{if(!showBz||!live())return;const el=$('bz');let h='';
     if(doneId!=null){const w=team(doneId);h=w?big1(w,'جواب صحيح ✓ +'+pts):''}
-    else if(phase==='owner'){const t=team(owner);h=big1(t,'دورهم، يجاوبون أول')+`<div class="row"><button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button></div>`}
+    else if(phase==='owner'){const t=team(owner);h=big1(t,'دورهم، يجاوبون أول',YN)}
     else if(B){const c=NET.cur(),t=c!=null?team(c):null;
-      if(t)h=big1(t,'ضغطوا أول، يجاوبون الحين')+`<div class="row"><button class="btn good xl" id="bzy">✓ صح</button><button class="btn dark xl" id="bzn">✕ خطأ</button></div>`;
+      if(t)h=big1(t,'ضغطوا أول، يجاوبون الحين',YN);
       else if(B.armed)h=`<div class="bzwait">${owner!=null?'✋ الفرصة للباقين. ':''}📱 أول فريق يضغط الزر يجاوب</div>`;
       else if(L.length)h=`<div class="bzwait">ما في فرق باقية. أظهر الجواب</div>`;
       const rest=B.queue.filter(id=>!L.includes(id)&&id!==c&&team(id));
@@ -680,7 +692,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
   render();if(B)NET.send();
   const reveal=()=>{
     if(phase==='owner'&&doneId==null&&mode==='award'){timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;markOpts();$('qact').innerHTML='';const t=team(owner);
-      $('bz').innerHTML=`<div class="bzcur" style="--c:${t.color}"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<br><small>جوابهم مثل الجواب؟</small></span></div><div class="row"><button class="btn good xl" id="oky">✓ صح</button><button class="btn dark xl" id="okn">✕ غلط</button></div>`;
+      $('bz').innerHTML=big1(t,'جوابهم مثل الجواب؟','<button class="btn good xl" id="oky">✓ صح</button><button class="btn dark xl" id="okn">✕ غلط</button>');
       $('oky').onclick=()=>win(owner);$('okn').onclick=()=>{bigX();closeM();onDone(null)};return}
     timerStop();hush();if(B){B.armed=false;NET.send()}$('qa').hidden=false;$('bz').hidden=true;const act=$('qact');markOpts();
     if(mode==='judge'){act.innerHTML=`<button class="btn good xl" id="jy">جواب صحيح</button><button class="btn dark xl" id="jn">جواب خطأ</button>`;
