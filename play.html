@@ -72,6 +72,19 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .hjrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.hj{font:inherit;font-weight:800;font-size:1.4em;padding:18px 8px;border-radius:14px;border:2px solid #141414;color:#fff}.hj.ok{background:#00732F}.hj.no{background:#141414}.hj:disabled{opacity:.4}
 .xcl{display:grid;gap:6px;margin-top:12px}.xcl>div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:800}.xcl>div.me{border-color:var(--gold);background:#FFF4D6}.xcl b{background:#141414;color:#fff;border-radius:999px;padding:0 8px;margin-inline-end:6px}
+
+.wq,.wlb,.wwin{width:100%;box-sizing:border-box;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.wt{font-size:14px;font-weight:800;color:#6B665E;margin-bottom:6px}
+.wqt{font-size:20px;font-weight:800;line-height:1.4}
+.wop{display:grid;gap:6px;margin-top:10px}.wop span{border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:700}.wop span.ok{background:#00732F;border-color:#00732F;color:#fff}
+.wa{margin-top:10px;background:#00732F;color:#fff;border-radius:10px;padding:10px;font-weight:800;font-size:18px}
+.wwait{margin-top:10px;color:#9A6B00;font-weight:800;animation:stw 1.4s infinite}
+.wsc{display:flex;justify-content:space-around;margin-top:10px;font-weight:800}.wsc b{font-size:22px}
+.wxo{display:grid;grid-template-columns:repeat(3,48px);gap:4px;justify-content:center;margin:6px 0}.wxo span{height:48px;border:2px solid #141414;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:26px}.wxo .x{color:#D8102A}.wxo .o{color:#00732F}
+.wr{position:relative;display:grid;grid-template-columns:30px 30px 1fr auto;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:800;overflow:hidden}
+.wr i{font-style:normal;font-size:20px}.wr .wn{font-size:17px;text-align:start}.wr b{font-size:20px}.wm{text-align:center}
+.wr s{position:absolute;inset-inline-start:0;bottom:0;height:4px;background:var(--tc);border-radius:4px;transition:width .6s}
+.wwin{background:linear-gradient(160deg,#2b2b2b,#000);color:#fff;text-align:center;display:grid;gap:4px;border:0}.wwin b{font-size:26px;color:#D9A21B}
 </style>
 </head>
 <body>
@@ -84,6 +97,7 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 const R=(new URLSearchParams(location.search).get('r')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
 const KEY='e55-team-'+R;
 const HOST=new URLSearchParams(location.search).get('host')==='1';
+const WATCH=new URLSearchParams(location.search).get('watch')==='1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okColor=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#141414';
@@ -105,6 +119,24 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function status(t,cls){const el=$('st');el.textContent=t;el.className='st'+(cls?' '+cls:'')}
 function body(h){$('body').innerHTML=h}
+/* وضع المشاهد: الضيوف يتابعون المسابقة مباشرة بدون ما يلعبون */
+function watchView(){const W=S.watch||{},T=S.teams||[],tm=id=>T.find(x=>x.id===id);
+  $('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">👀</span><h1>مشاهدين<small>مسابقة عيد الاتحاد 55 · مباشر</small></h1>';
+  status(online?'📍 '+(W.round||'المسابقة')+(W.turn!=null&&tm(W.turn)?' · الدور على '+tm(W.turn).name:''):'نتصل…',online?'ok':'');
+  let h='';
+  if(W.win){h+=`<div class="wwin"><div>🏆 الفايز في ${esc(W.win.round)}</div><b>${esc(W.win.icon||'')} ${esc(W.win.name)}</b><span>+${W.win.p} نقطة في الجولة</span></div>`}
+  const F=S.final,X=S.xo;
+  if(F&&F.q){const SD={m:'🧔 فريق الرجال',w:'🧕 فريق الحريم'};
+    h+=`<div class="wq"><div class="wt">التحدي الأخير · سؤال ${F.qi+1} من ${F.total}${F.act&&F.phase!=='reveal'?' · الدور على '+SD[F.act]:''}</div><div class="wqt">${esc(F.q.text)}</div><div class="wop">${F.q.opts.map((o,i)=>`<span class="${F.correct===i?'ok':''}">${esc(o)}</span>`).join('')}</div>
+      <div class="wsc"><span>🧔 الرجال <b>${F.score.m}</b></span><span>🧕 الحريم <b>${F.score.w}</b></span></div></div>`}
+  else if(X&&X.players){const a=tm(X.players.X),b=tm(X.players.O);
+    h+=`<div class="wq"><div class="wt">إكس-أو · ${esc(a?a.name:'')} ✕ ${esc(b?b.name:'')}</div><div class="wxo">${X.board.map(c=>`<span class="${c==='X'?'x':c==='O'?'o':''}">${c||''}</span>`).join('')}</div>
+      ${X.q?`<div class="wqt">${esc(X.q.text)}</div><div class="wop">${X.q.opts.map(o=>`<span class="${X.q.correct===o?'ok':''}">${esc(o)}</span>`).join('')}</div>`:''}${X.over?`<div class="wa">${esc(X.msg)}</div>`:''}</div>`}
+  else if(W.q){h+=`<div class="wq"><div class="wt">${esc(W.q.tag||'')}</div><div class="wqt">${esc(W.q.q)}</div>${W.q.a?`<div class="wa">✓ الجواب: ${esc(W.q.a)}</div>`:'<div class="wwait">⏳ ينتظرون الجواب…</div>'}</div>`}
+  const srt=[...T].sort((a,b)=>b.score-a.score),mx=Math.max(1,...srt.map(t=>t.score)),md=['🥇','🥈','🥉'];
+  h+=`<div class="wlb"><div class="wt">ترتيب الفرق</div>${srt.map((t,i)=>`<div class="wr" style="--tc:${okColor(t.color)}"><span class="wm">${md[i]||i+1}</span><i>${esc(t.icon)}</i><span class="wn">${esc(t.name)}</span><b>${t.score}</b><s style="width:${Math.round(100*Math.max(0,t.score)/mx)}%"></s></div>`).join('')}</div>`;
+  body(h);const bd=$('body');bd.style.justifyContent='flex-start';bd.style.textAlign='start'}
+
 
 if(!R){status('الرابط ناقص. صوّروا الباركود من الشاشة مرة ثانية','bad');body('')}
 else if(!window.Peer){status('ما قدرنا نحمّل اللعبة. تأكدوا من النت وحدّثوا الصفحة','bad');body('')}
@@ -117,7 +149,7 @@ function connect(){
   const p=peer=new Peer({debug:0});
   p.on('open',()=>{if(p!==peer)return;
     const c=conn=p.connect('etihad55-'+R,{reliable:true});
-    c.on('open',()=>{if(c!==conn)return;online=true;if(HOST)tx({type:'host-join'});else tx({type:'join',team:my});render()});
+    c.on('open',()=>{if(c!==conn)return;online=true;if(HOST)tx({type:'host-join'});else if(WATCH)tx({type:'watch'});else tx({type:'join',team:my});render()});
     c.on('data',d=>{if(c!==conn)return;if(d&&d.type==='st'){S=d;heal();render()}});
     c.on('close',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')});
     c.on('error',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')})});
@@ -125,7 +157,7 @@ function connect(){
   p.on('disconnected',()=>{if(p!==peer)return;if(!online)again('نحاول نتصل…')});
 }
 let healT=0;
-function heal(){if(HOST){if(!S.hasOwnProperty('hq')&&Date.now()-healT>800){healT=Date.now();tx({type:'host-join'})}return}/* الشاشة لازم تعرف فريقنا؛ إذا ما وصلها، نعيد نرسله */
+function heal(){if(WATCH){if(!S.watch&&Date.now()-healT>3000){healT=Date.now();tx({type:'watch'})}return}if(HOST){if(!S.hasOwnProperty('hq')&&Date.now()-healT>800){healT=Date.now();tx({type:'host-join'})}return}/* الشاشة لازم تعرف فريقنا؛ إذا ما وصلها، نعيد نرسله */
   const want=(S.teams.some(x=>x.id===my))?my:null;
   if((S.you??null)!==want&&Date.now()-healT>800){healT=Date.now();tx({type:'join',team:want})}}
 function tx(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
@@ -182,6 +214,7 @@ function hostView(){
 function render(){
   if(!S){return}
   if(HOST)return hostView();
+  if(WATCH)return watchView();
   if(S.final)return finalView(S.final);
   const t=S.teams.find(x=>x.id===my);
   if(!t){

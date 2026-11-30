@@ -760,6 +760,7 @@ function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===
   let o=$('rwin');if(!o){o=document.createElement('div');o.id='rwin';document.body.appendChild(o)}
   o.innerHTML=`<div class="rwt" id="rwt">مين فايز في ${esc(rn)}؟</div><div class="rwc" id="rwc">${T.map(t=>`<div class="rwi" data-w="${t.id}" style="--c:${t.color}"><span class="rwa">${ic(t)}</span><b>${esc(t.name)}</b></div>`).join('')}</div>
    <div class="rwf" id="rwf" hidden><div class="rwcup">🏆</div><div class="rwl">الفايز في ${esc(rn)}</div><div class="rwn" style="--c:${w.t.color}"><span class="rwa">${ic(w.t)}</span>${esc(w.t.name)}</div><div class="rwg">🎁 مبروك! هديتكم جاهزة · +${w.p} نقطة في الجولة</div><button class="btn primary xl" id="rwok">تم</button></div>`;
+  NET.win={t:Date.now(),id:w.t.id,name:w.t.name,icon:w.t.icon,round:rn,p:w.p};
   o.hidden=false;o.classList.remove('done');const els=[...o.querySelectorAll('.rwi')],R=()=>Math.min(innerWidth*.32,innerHeight*.29);
   const pos=(i,rot)=>{const a=(i*360/n+rot)*Math.PI/180,r=R();return [r*Math.sin(a),-r*Math.cos(a)]};
   els.forEach((e,i)=>{const [x]=pos(i,0);e.style.transform=`translate(${x}px,${innerHeight*.7}px) scale(.6)`;e.style.opacity=0});
@@ -846,7 +847,7 @@ function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.oncli
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;
@@ -867,16 +868,21 @@ const NET={hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMem
         else{S.room=Math.random().toString(36).slice(2,7);save();this.room=S.room;this.tries=0;this.open()}}
       else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
-  state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
+  state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon,score:t.score})),watch:this.watchInfo(),
     buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,xoC:this.xoC||null,final:this.final||null,mem:this.memF?this.memF():null}},
   send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
   sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
+  /* وضع المشاهد: معلومات تنعرض للضيوف بس */
+  watchInfo(){if(![...this.conns].some(c=>c.isWatch))return null;const r=ROUNDS.find(x=>x.v===S.view),qa=$('qa'),open=modal.classList.contains('on');
+    const tt=S.teams[S.turn];return {round:r?r.n:(S.view==='hub'?'شاشة الجولات':''),turn:$('hTurn')&&!$('hTurn').hidden&&tt?tt.id:null,
+      q:this.hq&&open?{tag:this.hq.tag,q:this.hq.q,a:qa&&!qa.hidden?this.hq.a:null}:null,win:this.win&&Date.now()-this.win.t<15000?this.win:null}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
   live(){return this.on&&[...this.conns].some(c=>team(c.team))},
   msg(c,d){if(!d||typeof d!=='object')return;
     if(d.type==='join'){const id=Number(d.team);c.team=team(id)?id:null;this.sendTo(c);netUI();return}
     if(d.type==='hello'){this.sendTo(c);return}
     if(d.type==='host-join'){c.isHost=true;this.sendTo(c);netUI();return}
+    if(d.type==='watch'){c.isWatch=true;c.team=null;this.sendTo(c);return}
     if(d.type==='h-judge'){if(c.isHost&&this.onJudge)this.onJudge(!!d.ok);return}
     if(d.type==='f-side'){c.fside=d.side==='m'?'m':d.side==='w'?'w':null;this.sendTo(c);if(this.onFinal)this.onFinal('side');return}
     if(d.type==='f-ans'){if(this.onFinalAns)this.onFinalAns(c,Number(d.qi),Number(d.i));return}
@@ -888,6 +894,8 @@ const NET={hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMem
     else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i),this.uid(c))}
   ,uid(c){return c.uid||(c.uid='u'+Math.random().toString(36).slice(2,9))}
 };
+/* المشاهدين ياخذون تحديث كل ثانية ونص */
+setInterval(()=>{if(!NET.on)return;let st=null;NET.conns.forEach(c=>{if(!c.isWatch)return;st=st||NET.state();try{c.send(Object.assign({},st,{you:null,me:NET.uid(c)}))}catch(e){}})},1500);
 function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
@@ -897,11 +905,13 @@ function phonesModal(){if(!NET.on)return;
   openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div></div>
     <div class="pright"><h2 style="font-size:clamp(28px,3.4vw,54px);color:var(--green)">📱 صوّروا الباركود<br>واختاروا فريقكم</h2><div class="hint" id="pst"></div>
     <div class="row" id="pcnt"></div>
-    <div class="hostqr"><button class="btn" id="hqbtn">🧑‍⚖️ حكم المسابقة</button><div class="q2" id="qrhost" hidden></div></div>
+    <div class="hostqr"><button class="btn" id="hqbtn">🧑‍⚖️ حكم المسابقة</button><button class="btn" id="wqbtn">👀 مشاهدين</button><div class="q2" id="qrhost" hidden></div><div class="q2" id="qrwatch" hidden></div></div>
     <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div></div></div>`);
   try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+  try{new QRCode($('qrwatch'),{text:NET.url()+'&watch=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
-  $('hqbtn').onclick=()=>{const q=$('qrhost');q.hidden=!q.hidden};
+  $('hqbtn').onclick=()=>{const q=$('qrhost');q.hidden=!q.hidden;$('qrwatch').hidden=true};
+  $('wqbtn').onclick=()=>{const q=$('qrwatch');q.hidden=!q.hidden;$('qrhost').hidden=true};
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
 function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip,audio}){
