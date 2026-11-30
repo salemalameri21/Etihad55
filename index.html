@@ -741,7 +741,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
    <div class="row" id="qact"><button class="btn primary xl" id="rev">أظهر الجواب</button><button class="btn" id="again">🔁 عيد السؤال</button><button class="btn" id="skip">تخطّي السؤال</button></div>`);
   ASKTOK=tok;NET.buzz=B;NET.hq={tag:String(tag).replace(/<[^>]*>/g,''),q:big?'(رموز على الشاشة)':q,a};NET.send();
   const live=()=>ASKTOK===tok;
-  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big)playQ(audio,q,true)};if(!big)playQ(audio,q)
+  $('qx').onclick=closeM;$('skip').onclick=closeM;$('again').onclick=()=>{timerStart(time,'qt');if(!big||audio)playQ(audio,q,true)};if(!big||audio)playQ(audio,q)
   timerStart(time,'qt');
   const markOpts=()=>{if(o)$('qo').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.o===a?'yes':'no')})};
   const big1=(t,sub,btns)=>`<div class="bzrow" style="--c:${t.color}"><div class="bzt"><span class="bzav">${ic(t)}</span><span>${esc(t.name)}<small>${sub}</small></span></div>${btns?`<div class="bzb">${btns}</div>`:''}</div>`;
@@ -1058,7 +1058,7 @@ const AUD={kids:'k',riddles:'r',proverbs:'p'};
   head(d.title,(d.kid?'الصغار يجاوبون أول':'أول من يرفع إيده يجاوب')+' · كل سؤال بـ'+d.pts+' نقطة');showTurn(false);
   stage.innerHTML=`<div class="center"><div class="tiles">${d.items.map((_,i)=>`<button class="cell ${isKid(i)?'kidc':''} ${u[i]?'used':''}" data-i="${i}">${i+1}</button>`).join('')}</div><p class="lead">اختاروا رقم وافتحوا السؤال.${d.kids?' الأرقام الخضراء للصغار.':''}</p></div>`;
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=d.items[i];
-    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
+    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:k==='emoji'?'audio/emoji.mp3':AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
 let spDone=[];
 
 function go(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
