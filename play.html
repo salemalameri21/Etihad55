@@ -194,9 +194,10 @@ function render(){
   const MM=S.mem;
   if(MM){prevArm=false;const mt=MM.turn===my,tt=S.teams.find(x=>x.id===MM.turn);
     if(!MM.left){status('خلصت البطاقات!','ok');return body('<div class="big">خلصت اللعبة 🎉</div>')}
-    status(mt?'دوركم! اقلبوا بطاقتين':'دور '+(tt?tt.name:'')+'…',mt?'go':'');
+    const other=mt&&MM.selBy&&MM.selBy!==S.me;
+    status(other?'واحد من فريقكم قلب بطاقة، خلّوه يكمّل…':mt?'دوركم! اقلبوا بطاقتين':'دور '+(tt?tt.name:'')+'…',other?'':mt?'go':'');
     if(mt&&!prevTurn){vib([120,60,120]);buzzS()}prevTurn=mt;
-    body(`<div class="mem">${MM.cards.map((c,i)=>`<button data-m="${i}" class="${c.by?'done':c.open?'open':''}" ${!mt||MM.lock||c.open||c.by?'disabled':''} aria-label="بطاقة ${i+1}">${c.e?c.e:`<b>${i+1}</b>`}</button>`).join('')}</div><div class="hint">${mt?'كل زوج متشابه بـ50 نقطة':'تابعوا على الشاشة'}</div>`);
+    body(`<div class="mem">${MM.cards.map((c,i)=>`<button data-m="${i}" class="${c.by?'done':c.open?'open':''}" ${!mt||other||MM.lock||c.open||c.by?'disabled':''} aria-label="بطاقة ${i+1}">${c.e?c.e:`<b>${i+1}</b>`}</button>`).join('')}</div><div class="hint">${mt?'كل زوج متشابه بـ50 نقطة':'تابعوا على الشاشة'}</div>`);
     document.querySelectorAll('[data-m]:not([disabled])').forEach(b=>b.onclick=()=>{b.disabled=true;tx({type:'mem-pick',i:Number(b.dataset.m)})});return}
   const X=S.xo;
   if(X&&(X.players.X===my||X.players.O===my)){prevArm=false;return xoView(X)}

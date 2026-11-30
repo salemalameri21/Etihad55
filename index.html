@@ -806,8 +806,8 @@ const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,on
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
     buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null,mem:this.memF?this.memF():null}},
-  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
-  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
+  send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
+  sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
   live(){return this.on&&[...this.conns].some(c=>team(c.team))},
   msg(c,d){if(!d||typeof d!=='object')return;
@@ -821,7 +821,8 @@ const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,on
     if(d.type==='buzz'&&this.onBuzz)this.onBuzz(id);
     else if(d.type==='xo-pick'&&this.onXoPick)this.onXoPick(id,Number(d.cell));
     else if(d.type==='xo-ans'&&this.onXoAns)this.onXoAns(id,Number(d.i))
-    else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i))}
+    else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i),this.uid(c))}
+  ,uid(c){return c.uid||(c.uid='u'+Math.random().toString(36).slice(2,9))}
 };
 function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
@@ -1050,7 +1051,7 @@ memory(){head('لعبة الذاكرة','كل فريق يلعب لوحته بر�
   const PAIRS=8,PEEK=4,TIME=60,PTS=50,nt=[262,294,330,349,392,440,494,523];
   const done=S.used.memT=S.used.memT||[];let tm=null,G=null;
   const mine=()=>S.view==='memory'&&NET.memG===G&&!!G;
-  NET.memF=()=>mine()&&G.play?{turn:tm.id,lock:G.lock,cards:G.cards.map(c=>({e:(c.open||c.by||G.peek)?c.e:null,by:c.by,open:c.open||!!G.peek})),left:G.cards.filter(c=>!c.by).length}:null;
+  NET.memF=()=>mine()&&G.play?{turn:tm.id,lock:G.lock,selBy:G.sel.length===1?G.selBy:null,cards:G.cards.map(c=>({e:(c.open||c.by||G.peek)?c.e:null,by:c.by,open:c.open||!!G.peek})),left:G.cards.filter(c=>!c.by).length}:null;
   const pick=()=>{G=null;NET.memG=null;timerStop();NET.send();
     stage.innerHTML=`<div class="center"><h2 style="font-size:2.4em">من عليه الدور؟</h2><div class="row">${S.teams.map(t=>`<button class="chip ${done.includes(t.id)?'dim':''}" data-tid="${t.id}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}${done.includes(t.id)?' ✓':''}</button>`).join('')}</div>
      <p class="lead">كل فريق يلعب بروحه: تنكشف البطاقات ${PEEK} ثواني، وبعدين عندكم ${TIME} ثانية تطابقون أكبر عدد. الصغار والكبار يتشاورون مع بعض.</p><button class="btn" id="mbk">رجوع للجولات</button></div>`;
@@ -1070,8 +1071,9 @@ memory(){head('لعبة الذاكرة','كل فريق يلعب لوحته بر�
      ${NET.count(tm.id)?'<p class="lead">📱 الفريق يقدر يقلب البطاقات من تلفونه</p>':''}<button class="btn" id="mcx">✕ إلغاء دور ${esc(tm.name)}</button></div>`;
     stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
     $('mcx').onclick=()=>{timerStop();if(G.n)addScore(tm.id,-G.n*PTS,true);pick()};NET.send()};
-  function flip(i){if(!mine()||G.over)return;const c=G.cards[i];if(!c||G.lock||c.open||c.by)return;c.open=true;G.sel.push(i);tone(nt[G.em.indexOf(c.e)],.3,'triangle',.2);draw();
-    if(G.sel.length===2){const [x,y]=G.sel;G.sel=[];
+  /* اللي يقلب أول بطاقة هو اللي يكمّل الزوج، والباقين من نفس الفريق ينتظرون */
+  function flip(i,who='host'){if(!mine()||G.over)return;const c=G.cards[i];if(!c||G.lock||c.open||c.by)return;if(G.sel.length===1&&G.selBy&&G.selBy!==who)return;if(!G.sel.length)G.selBy=who;c.open=true;G.sel.push(i);tone(nt[G.em.indexOf(c.e)],.3,'triangle',.2);draw();
+    if(G.sel.length===2){const [x,y]=G.sel;G.sel=[];G.selBy=null;
       if(G.cards[x].e===G.cards[y].e){G.cards[x].by=G.cards[y].by=tm.id;G.n++;addScore(tm.id,PTS,true);sfx.cheer();draw();if(G.n>=PAIRS){timerStop();setTimeout(end,700)}}
       else{G.lock=true;NET.send();setTimeout(()=>{if(!mine())return;G.cards[x].open=G.cards[y].open=false;G.lock=false;sfx.boing();draw()},900)}}}
   function end(){if(!mine()||G.over)return;G.over=true;G.play=false;timerStop();if(!done.includes(tm.id))done.push(tm.id);save();NET.send();
@@ -1083,7 +1085,7 @@ memory(){head('لعبة الذاكرة','كل فريق يلعب لوحته بر�
       <div class="row">${nx?`<button class="btn primary xl" id="mn">الفريق التالي: ${esc(nx.name)}</button><button class="btn" id="mp">اختر فريق ثاني</button>`:`<button class="btn primary xl" id="mh">خلصت الجولة، رجوع للجولات</button><button class="btn" id="mr">نعيد الجولة من أول</button>`}</div></div>`;
     if(G.n){sfx.win();burst()}else sfx.bad();
     if(nx){$('mn').onclick=()=>{tm=nx;ready()};$('mp').onclick=pick}else{$('mh').onclick=()=>go('hub');$('mr').onclick=()=>{done.length=0;save();pick()}}}
-  NET.onMemPick=(id,i)=>{if(!mine()||!tm||id!==tm.id)return;flip(i)};
+  NET.onMemPick=(id,i,who)=>{if(!mine()||!tm||id!==tm.id)return;flip(i,who)};
   pick()},
 
 speed(){head('جولة السرعة','ستين ثانية وكل جواب صحيح بـ100 نقطة');showTurn(false);
