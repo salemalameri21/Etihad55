@@ -334,6 +334,9 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+#stage{position:relative}
+#jets{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:3}
+.hub{position:relative;z-index:1}
 #pz{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 .pzb{display:grid;justify-items:center;gap:16px;color:#fff;text-align:center}
 .pzi{width:clamp(110px,14vw,170px);height:clamp(110px,14vw,170px);border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;gap:16%;box-shadow:0 0 40px rgba(255,255,255,.25);animation:pzp 1.6s ease-in-out infinite}
@@ -841,6 +844,25 @@ function pauseGame(){if($('pz'))return;const run=!!T.id;if(run){clearInterval(T.
   const o=document.createElement('div');o.id='pz';o.innerHTML=`<div class="pzb"><div class="pzi" aria-hidden="true"></div><div class="pzt">متوقف شوي</div><button class="btn primary xl" id="pzgo">▶ كمّل</button></div>`;document.body.appendChild(o);
   $('pzgo').onclick=()=>{o.remove();if(run&&T.left>0){tDraw();timerRun()}}}
 $('hPause').onclick=pauseGame;
+
+/* طيارات الاستعراض في شاشة الجولات: 3 من اليسار و3 من اليمين، ودخانهم بألوان العلم */
+let JT=null;
+function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let c=$('jets');if(!c){c=document.createElement('canvas');c.id='jets';}stage.prepend(c);
+  const fly=()=>{if(S.view!=='hub'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=Math.max(stage.clientHeight,stage.scrollHeight);c.style.height=H+'px';
+    const x=c.getContext('2d'),dpr=1,R=Math.min(W,H),sp=Math.max(10,R*.018),dur=5200,fade=2600,t0=performance.now();
+    const mk=(side,k,col)=>{const dir=side==='L'?1:-1,y0=H*(.86+k*.04),x0=side==='L'?-60:W+60;return {dir,col,pts:[],x0,y0,off:k}};
+    const P=[mk('L',0,'#00732F'),mk('L',1,'#FFFFFF'),mk('L',2,'#141414'),mk('R',0,'#EF3340'),mk('R',1,'#EF3340'),mk('R',2,'#EF3340')];
+    const pos=(j,u)=>{const ux=u;const X=j.x0+j.dir*(W*.7)*ux,Y=j.y0-H*.75*Math.sin(ux*Math.PI/2);return [X,Y]};
+    const f=now=>{if(S.view!=='hub'||!c.isConnected)return;const t=now-t0,u=Math.min(1,t/dur);x.clearRect(0,0,W,H);
+      P.forEach(j=>{const [X,Y]=pos(j,u);if(u<1)j.pts.push([X,Y,now]);
+        const a=t<dur?1:Math.max(0,1-(t-dur)/fade);x.globalAlpha=a*.55;x.lineCap='round';x.lineJoin='round';x.lineWidth=sp*.8;x.strokeStyle=j.col;
+        if(j.col==='#FFFFFF'){x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=6}else{x.shadowBlur=0}
+        x.beginPath();j.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.shadowBlur=0;
+        if(u<1){const [X2,Y2]=pos(j,Math.min(1,u+.01));const ang=Math.atan2(Y2-Y,X2-X);x.globalAlpha=1;x.save();x.translate(X,Y);x.rotate(ang+Math.PI/4);x.font=(sp*2.4)+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('✈️',0,0);x.restore()}});
+      if(t<dur+fade)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);JT=setTimeout(fly,9000)}};
+    requestAnimationFrame(f)};
+  JT=setTimeout(fly,1200)}
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
   const col=['#D8102A','#00732F','#141414','#FFFFFF','#D9A21B'],P=Array.from({length:120},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*26,vy:-Math.random()*22-4,w:6+Math.random()*8,h:9+Math.random()*9,r:Math.random()*6,c:col[Math.floor(Math.random()*5)]}));
   const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.8;p.vx*=.98;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
@@ -1033,7 +1055,7 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
   stage.innerHTML=`<div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>`;
-  stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v))},
+  stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));jets()},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
   const u=S.used.board=S.used.board||{};
