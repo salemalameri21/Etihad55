@@ -751,10 +751,11 @@ function phonesModal(){if(!NET.on)return;
   openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div></div>
     <div class="pright"><h2 style="font-size:clamp(24px,2.8vw,44px)">صوّروا الباركود وكل واحد يختار فريقه</h2><div class="hint" id="pst"></div>
     <div class="row" id="pcnt"></div>
-    <div class="hostqr"><div class="q2" id="qrhost"></div><div style="text-align:start"><b>📋 جوال المقدّم</b><br><span class="hint">صوّره من تلفونك انت بس. يطلع لك فيه جواب كل سؤال، والناس ما تشوفه.</span></div></div>
+    <div class="hostqr"><button class="btn" id="hqbtn">📋 هاتف مقدّم المسابقة</button><div class="q2" id="qrhost" hidden></div></div>
     <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div></div></div>`);
   try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
+  $('hqbtn').onclick=()=>{const q=$('qrhost');q.hidden=!q.hidden};
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
 function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip,audio}){
