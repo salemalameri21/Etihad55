@@ -1122,10 +1122,12 @@ memory(){head('لعبة الذاكرة','كل فريق يلعب لوحته بر�
       clearInterval(id);G.peek=0;G.lock=false;G.hid=true;sfx.boing();draw();G.hid=false;timerStart(TIME,'mt',end)},1000)}
   const draw=()=>{if(!mine())return;
     stage.innerHTML=`<div class="center"><div class="row" style="align-items:center;gap:18px"><span class="bzav" style="--c:${tm.color}">${ic(tm)}</span><b style="font-size:1.4em">${esc(tm.name)}</b>
-       ${G.peek?`<span class="peekn">تختفي بعد <b id="pk">${G.peek}</b></span>`:`<div class="bigtimer" id="mt" style="font-size:2.4em">${T.left||TIME}</div>`}<span class="pts">${G.n} زوج · ${G.n*PTS} نقطة</span></div>
+       ${G.peek?`<span class="peekn">تختفي بعد <b id="pk">${G.peek}</b></span>`:''}${!G.peek||G.re?`<div class="bigtimer" id="mt" style="font-size:2.4em">${T.left||TIME}</div>`:''}<span class="pts">${G.n} زوج · ${G.n*PTS} نقطة</span></div>
      <div class="mem" style="grid-template-columns:repeat(4,1fr);width:min(100%,80vh,700px)">${G.cards.map((c,i)=>`<button data-i="${i}" class="${c.by?'done':(c.open||G.peek)?'open':(G.hid?'hid':'')}" style="--c:${c.by?tm.color:''}" aria-label="بطاقة ${i+1}">${c.open||c.by||G.peek?c.e:`<b class="mnum">${i+1}</b>`}</button>`).join('')}</div>
-     ${NET.count(tm.id)?'<p class="lead">📱 الفريق يقدر يقلب البطاقات من تلفونه</p>':''}<button class="btn" id="mcx">✕ إلغاء دور ${esc(tm.name)}</button></div>`;
+     ${NET.count(tm.id)?'<p class="lead">📱 الفريق يقدر يقلب البطاقات من تلفونه</p>':''}<div class="row">${!G.peek&&!G.re?`<button class="btn primary" id="mre">👁 نكشف البطاقات مرة ثانية (${PEEK} ثواني)</button>`:''}<button class="btn" id="mcx">✕ إلغاء دور ${esc(tm.name)}</button></div></div>`;
     stage.querySelectorAll('.mem button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+    if($('mre'))$('mre').onclick=()=>{if(G.peek||G.re||G.over)return;G.re=true;G.sel.forEach(k=>G.cards[k].open=false);G.sel=[];G.selBy=null;G.peek=PEEK;G.lock=true;sfx.flip();draw();
+      const id=setInterval(()=>{if(!mine()||G.over){clearInterval(id);return}G.peek--;if(G.peek>0){const e=$('pk');if(e)e.textContent=G.peek;return}clearInterval(id);G.peek=0;G.lock=false;G.hid=true;sfx.boing();draw();G.hid=false},1000)};
     $('mcx').onclick=()=>{timerStop();if(G.n)addScore(tm.id,-G.n*PTS,true);pick()};NET.send()};
   /* اللي يقلب أول بطاقة هو اللي يكمّل الزوج، والباقين من نفس الفريق ينتظرون */
   function flip(i,who='host'){if(!mine()||G.over)return;const c=G.cards[i];if(!c||G.lock||c.open||c.by)return;if(G.sel.length===1&&G.selBy&&G.selBy!==who)return;if(!G.sel.length)G.selBy=who;c.open=true;G.sel.push(i);tone(nt[G.em.indexOf(c.e)],.3,'triangle',.2);draw();
