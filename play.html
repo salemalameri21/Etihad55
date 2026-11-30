@@ -28,6 +28,9 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 .st.go{background:var(--gold);border-color:var(--gold)}
 .st.ok{background:var(--green);border-color:var(--green);color:#fff}
 .st.bad{background:#fff;border-color:var(--red);color:var(--red)}
+/* التحدي الأخير: لما الدور على الفريق الثاني، الحالة تومض بلونه */
+.st.wait{background:var(--wc);border-color:var(--wc);color:#fff;font-size:22px;animation:stw 1s ease-in-out infinite}
+@keyframes stw{50%{opacity:.35;transform:scale(.97)}}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .big{font-family:var(--display);font-size:46px;line-height:1.15}
 .lead{color:var(--mute);font-weight:600;font-size:17px;max-width:30ch}
@@ -160,7 +163,7 @@ function finalView(F){
       document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.f);fAns[key]=i;tx({type:'f-ans',qi:F.qi,i});vib(40);render()});return}
     const lost=pk[side]!=null;
     if(lost&&fFlash!=='x'+F.qi){fFlash='x'+F.qi;badS();vib([200,80,200]);flash(false)}
-    status(lost?'جوابكم غلط ✕ · الفرصة لـ'+SD[act].n:'الدور على '+SD[act].n+'، انتظروا',lost?'bad':'');
+    status(lost?'جوابكم غلط ✕ · الفرصة لـ'+SD[act].n:SD[act].i+' الدور على '+SD[act].n+'، انتظروا',lost?'bad':'wait');$('st').style.setProperty('--wc',SD[act].c);
     return body(`<div class="q">${head}${opts(false)}</div>`)}
   if(F.phase==='reveal'){const w=F.win,key='r'+F.qi;
     if(fFlash!==key){fFlash=key;if(w===side){okS();vib(120);flash(true)}}
