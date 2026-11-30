@@ -425,7 +425,7 @@ body{font-size:18px;font-weight:700;color:#111}
 /* لوحة التحدي: كل الصفوف في الشاشة */
 .board{gap:6px;min-width:0}
 .board .cat{font-size:26px;padding:6px 4px;min-height:2.3em;font-weight:800}
-.cell{font-size:54px;padding:0;border-width:3px;font-weight:800;min-height:80px}
+.cell{font-size:54px;padding:0;border-width:3px;font-weight:800;min-height:72px}
 /* لوحة النقاط: الأسماء كاملة */
 #scores{padding:6px 8px;gap:5px}
 .sc{flex:1 1 0;padding:6px 7px;column-gap:6px;border-bottom-width:6px}
@@ -450,9 +450,9 @@ body{font-size:18px;font-weight:700;color:#111}
 .setup .fam{max-width:520px;margin-inline:auto;width:100%}
 .setup>.row,.setup .row{justify-content:center!important}
 /* الأخضر فوق والأسود تحت أعرض، والموج أكبر */
-.top{min-height:74px;padding:10px 20px}
-.top h1{font-size:38px}
-#scores{padding:12px 10px 10px}
+.top{min-height:104px;height:104px;padding:22px 20px 10px;align-items:flex-end}
+.top h1{font-size:40px}
+#scores{height:104px;padding:8px 10px;align-items:stretch}
 @media (min-width:721px){
   .top::after{height:24px;bottom:-23px;background-size:300px 24px}
   #wvb::before{height:24px;top:-23px;background-size:300px 24px}
@@ -460,6 +460,7 @@ body{font-size:18px;font-weight:700;color:#111}
 }
 @keyframes wavex{to{background-position-x:300px}}
 @keyframes wavey{to{background-position-y:300px}}
+#stage{padding-bottom:22px}
 
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
