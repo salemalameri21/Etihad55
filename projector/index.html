@@ -429,6 +429,14 @@ body{font-size:18px;font-weight:700;color:#111}
 .vs{font-size:28px;gap:20px}
 .vs .side{padding:8px 20px}
 .vs b{font-size:1.4em}
+/* صفحة الفرق: 4 + 3 في النص بدل عمود واحد */
+.setup{width:100%;max-width:1100px;gap:12px}
+.tlist{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tlist .trow{flex:0 0 calc(25% - 8px);min-width:0}
+#stage>.setup{margin-block:auto}
+.setup>h2,.setup>p,.setup>.lead{text-align:center;margin-inline:auto}
+.setup .fam{max-width:520px;margin-inline:auto;width:100%}
+.setup>.row,.setup .row{justify-content:center!important}
 
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
