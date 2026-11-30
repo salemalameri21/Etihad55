@@ -396,8 +396,11 @@ body{font-size:18px;font-weight:700;color:#111}
 /* القائمة الحمرا */
 .rail nav{gap:6px}
 .rail nav button{font-size:17px;font-weight:800;padding:10px 4px;background:rgba(0,0,0,.22)}
-/* الجولات: 5 بطاقات × صفّين */
-.hub{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+/* الجولات: 4 + 4 + 3 في النص */
+#stage{display:flex;flex-direction:column}
+#stage>.hub,#stage>.scroll{margin-block:auto}
+.hub{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hub .rc{flex:0 0 calc(25% - 8px)}
 .rc{padding:10px 12px;gap:4px;border-width:3px}
 .rc .no{font-size:2.1em}
 .rc h3{font-size:1.45em;line-height:1.15}
@@ -409,7 +412,7 @@ body{font-size:18px;font-weight:700;color:#111}
 .rc.final .no{font-size:2.8em;margin-top:.25em}
 /* لوحة التحدي: كل الصفوف في الشاشة */
 .board{gap:6px;min-width:0}
-.board .cat{font-size:21px;padding:6px 4px;min-height:2.3em;font-weight:800}
+.board .cat{font-size:26px;padding:6px 4px;min-height:2.3em;font-weight:800}
 .cell{font-size:54px;padding:0;border-width:3px;font-weight:800;min-height:80px}
 /* لوحة النقاط: الأسماء كاملة */
 #scores{padding:6px 8px;gap:5px}
@@ -421,6 +424,11 @@ body{font-size:18px;font-weight:700;color:#111}
 /* الأسئلة */
 .qcard .tag{font-size:18px;font-weight:800}
 .lead,.hint{color:#2f2c28;font-weight:700}
+
+/* إكس-أو: أسماء المتواجهين أكبر */
+.vs{font-size:28px;gap:20px}
+.vs .side{padding:8px 20px}
+.vs b{font-size:1.4em}
 
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
