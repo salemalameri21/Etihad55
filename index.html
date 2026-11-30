@@ -269,6 +269,12 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .qrbig{background:#fff;padding:14px;border-radius:14px;border:3px solid var(--ink);line-height:0;justify-self:center}
 .qrbig img,.qrbig canvas{width:min(38vh,60vw)!important;height:auto!important}
 .url{direction:ltr;font-weight:700;color:var(--mute);word-break:break-all}
+/* شاشة التلفونات كلها في صفحة وحدة: الباركود يسار والباقي يمين */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.5vw,40px);align-items:center}
+.pleft{display:grid;gap:8px;justify-items:center}.pleft .qrbig img,.pleft .qrbig canvas{width:min(58vh,40vw)!important}
+.pright{display:grid;gap:clamp(10px,1.8vh,20px);align-content:center}.pright .row{gap:8px}
+.pright .hostqr .q2 canvas,.pright .hostqr .q2 img{width:min(15vh,110px)!important}
+@media (max-width:720px){.pgrid{grid-template-columns:1fr}.pleft .qrbig img,.pleft .qrbig canvas{width:min(38vh,60vw)!important}}
 .cnt{font-size:.75em;background:var(--ink);color:#fff;border-radius:999px;padding:0 8px;margin-inline-start:4px}
 .netdot::before{content:"● ";color:#9BF0B4}.netdot.bad::before{color:#FFD0D0}
 .xopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -286,6 +292,18 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .rest{display:grid;gap:6px;width:100%;max-width:520px}
 .rest div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 4px;font-weight:700}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+/* شعار 55 في دائرة بألوان العلم، في نص الشريط بعيد عن زر ✕ حق ملء الشاشة */
+@media (min-width:721px){
+  .brand{margin-top:auto;position:relative;width:min(calc(100% - 16px),112px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;gap:2px;isolation:isolate;
+    background:radial-gradient(circle at 35% 30%,#e8203a,#9e0b1f 70%);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 2px 6px rgba(255,255,255,.25)}
+  .brand::before{content:'';position:absolute;inset:-6px;border-radius:50%;z-index:-1;padding:6px;
+    background:conic-gradient(from 0deg,#00732F 0 25%,#fff 0 50%,#141414 0 75%,#D9A21B 0 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:brandspin 14s linear infinite}
+  .brand::after{content:'';position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
+  .brand small{font-size:clamp(9px,.8vw,13px)}
+  .brand b{font-size:clamp(34px,3.6vw,56px);margin-top:0}
+}
+@keyframes brandspin{to{transform:rotate(360deg)}}
 
 @media (max-width:720px){
   body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto}
@@ -729,11 +747,11 @@ function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeou
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">${k}</span></span>`}).join('');
   const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الغرفة جاهزة':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع…':'نجهّز الغرفة…'}
 function phonesModal(){if(!NET.on)return;
-  openM(`<h2 style="font-size:clamp(28px,3.6vw,56px)">صوّروا الباركود وكل واحد يختار فريقه</h2>
-    <div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div><div class="hint" id="pst"></div>
+  openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div></div>
+    <div class="pright"><h2 style="font-size:clamp(24px,2.8vw,44px)">صوّروا الباركود وكل واحد يختار فريقه</h2><div class="hint" id="pst"></div>
     <div class="row" id="pcnt"></div>
     <div class="hostqr"><div class="q2" id="qrhost"></div><div style="text-align:start"><b>📋 جوال المقدّم</b><br><span class="hint">صوّره من تلفونك انت بس. يطلع لك فيه جواب كل سؤال، والناس ما تشوفه.</span></div></div>
-    <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div>`);
+    <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div></div></div>`);
   try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
   $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
