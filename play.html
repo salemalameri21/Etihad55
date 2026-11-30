@@ -67,6 +67,7 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 .flash.ok{background:rgba(0,115,47,.92)}.flash.bad{background:rgba(200,12,34,.92)}
 @keyframes fl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hjrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.hj{font:inherit;font-weight:800;font-size:1.4em;padding:18px 8px;border-radius:14px;border:2px solid #141414;color:#fff}.hj.ok{background:#00732F}.hj.no{background:#141414}.hj:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -170,7 +171,10 @@ function hostView(){
   $('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">📋</span><h1>جوال المقدّم<small>لا تورّيه أحد 🤫</small></h1>';
   if(!S.hq){status(online?'متصل ✓':'نتصل…',online?'ok':'');return body('<div class="big">ما في سؤال مفتوح</div><div class="lead">أول ما تفتح سؤال، يطلع جوابه هنا</div>')}
   status(S.hq.tag||'السؤال','go');wake();
-  body(`<div class="q"><div class="qt">${esc(S.hq.q)}</div></div><div class="lead">الجواب:</div><div class="big" style="color:var(--green)">${esc(S.hq.a)}</div>`)}
+  const J=S.hq.judge;
+  body(`<div class="q"><div class="qt">${esc(S.hq.q)}</div></div><div class="lead">الجواب:</div><div class="big" style="color:var(--green)">${esc(S.hq.a)}</div>`
+   +(J?`<div class="lead" style="margin-top:14px">يجاوبون الحين: <b>${esc(J.n)}</b></div><div class="hjrow"><button class="hj ok" data-j="1">✓ صح</button><button class="hj no" data-j="0">✕ غلط</button></div><div class="lead" style="font-size:.85em">«غلط» تعطي الفرصة للفرق الثانية بدون ما ينكشف الجواب</div>`:''));
+  document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-j]').forEach(x=>x.disabled=true);tx({type:'h-judge',ok:b.dataset.j==='1'})})}
 function render(){
   if(!S){return}
   if(HOST)return hostView();

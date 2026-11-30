@@ -696,13 +696,13 @@ function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remov
 
 /* ============ النافذة ============ */
 function openM(html){modal.innerHTML=`<div class="qcard">${html}</div>`;modal.classList.add('on')}
-function closeM(){timerStop();hush();ASKTOK=null;if(NET.hq&&S.view!=='speed'&&S.view!=='final'){NET.hq=null;NET.send()}if(NET.buzz||NET.onBuzz){NET.buzz=null;NET.onBuzz=null;NET.send()}modal.classList.remove('on');modal.innerHTML=''}
+function closeM(){timerStop();hush();ASKTOK=null;NET.onJudge=null;if(NET.hq&&S.view!=='speed'&&S.view!=='final'){NET.hq=null;NET.send()}if(NET.buzz||NET.onBuzz){NET.buzz=null;NET.onBuzz=null;NET.send()}modal.classList.remove('on');modal.innerHTML=''}
 function chips(skip=[]){return S.teams.filter(t=>!skip.includes(t.id)).map(t=>`<button class="chip" data-tid="${t.id}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}</button>`).join('')}
 function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.onclick=()=>fn(+b.dataset.tid))}
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={hq:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;
@@ -733,6 +733,7 @@ const NET={hq:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,on
     if(d.type==='join'){const id=Number(d.team);c.team=team(id)?id:null;this.sendTo(c);netUI();return}
     if(d.type==='hello'){this.sendTo(c);return}
     if(d.type==='host-join'){c.isHost=true;this.sendTo(c);netUI();return}
+    if(d.type==='h-judge'){if(c.isHost&&this.onJudge)this.onJudge(!!d.ok);return}
     if(d.type==='f-side'){c.fside=d.side==='m'?'m':d.side==='w'?'w':null;this.sendTo(c);if(this.onFinal)this.onFinal('side');return}
     if(d.type==='f-ans'){if(this.onFinalAns)this.onFinalAns(c,Number(d.qi),Number(d.i));return}
     const id=c.team;if(!team(id))return;
@@ -790,6 +791,7 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
     else{h=`<div class="bzwait">✋ الفرصة للباقين: اللي يرفع إيده أول يجاوب. إذا جاوب صح اضغط اسم فريقه</div><div class="row" id="opn">${chips(L)}</div>`}
     if(doneId==null)h+=lockedHTML();
     el.innerHTML=h;
+    {const jc=curId(),jt=doneId==null&&jc!=null?team(jc):null;if(NET.hq){NET.hq.judge=jt?{n:jt.name}:null;NET.send()}}
     if($('bzy'))$('bzy').onclick=()=>win(curId());
     if($('bzn'))$('bzn').onclick=wrongCur;
     if($('opn'))onChips($('opn'),id=>win(id))};
@@ -801,6 +803,8 @@ function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onS
     if(phase==='owner'){phase='open';if(B)B.armed=!allLocked();if(!allLocked())timerStart(15,'qt')}
     else{const n=NET.cur();if(n!=null)setTimeout(()=>{if(live())sfx.buzz()},700);else if(allLocked())B.armed=false;else timerStart(15,'qt')}
     render();NET.send()};
+  /* جوال المقدّم: يشوف الجواب ويحكم ✓/✕ بدون ما ينكشف الجواب على الشاشة */
+  NET.onJudge=ok=>{if(!live()||doneId!=null)return;const c=curId();if(c==null)return;ok?win(c):wrongCur()};
   if(B)NET.onBuzz=id=>{if(!live()||!B.armed||doneId!=null||phase==='owner')return;if(B.queue.includes(id)||L.includes(id))return;
       const had=NET.cur();B.queue.push(id);if(had==null){timerStop();sfx.buzz()}else sfx.flip();render();NET.send()};
   render();if(B)NET.send();
