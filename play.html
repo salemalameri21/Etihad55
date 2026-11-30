@@ -168,7 +168,7 @@ function finalView(F){
     return body(`<div class="q">${head}${opts(false)}</div><div class="hint">انتظروا السؤال الجاي</div>`)}
 }
 function hostView(){
-  $('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">📋</span><h1>جوال المقدّم<small>لا تورّيه أحد 🤫</small></h1>';
+  $('hd').style.setProperty('--c','#141414');$('hd').innerHTML='<span class="ic">🧑‍⚖️</span><h1>حكم المسابقة<small>لا تورّيه أحد 🤫</small></h1>';
   if(!S.hq){status(online?'متصل ✓':'نتصل…',online?'ok':'');return body('<div class="big">ما في سؤال مفتوح</div><div class="lead">أول ما تفتح سؤال، يطلع جوابه هنا</div>')}
   status(S.hq.tag||'السؤال','go');wake();
   const J=S.hq.judge;

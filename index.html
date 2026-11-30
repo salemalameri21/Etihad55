@@ -746,12 +746,12 @@ function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeou
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">${k}</span></span>`}).join('');
-  const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الغرفة جاهزة':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع…':'نجهّز الغرفة…'}
+  const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الفرق جاهزة ✓':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع…':'نجهّز الغرفة…'}
 function phonesModal(){if(!NET.on)return;
   openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div></div>
-    <div class="pright"><h2 style="font-size:clamp(24px,2.8vw,44px)">صوّروا الباركود وكل واحد يختار فريقه</h2><div class="hint" id="pst"></div>
+    <div class="pright"><h2 style="font-size:clamp(28px,3.4vw,54px);color:var(--green)">📱 صوّروا الباركود<br>واختاروا فريقكم</h2><div class="hint" id="pst"></div>
     <div class="row" id="pcnt"></div>
-    <div class="hostqr"><button class="btn" id="hqbtn">📋 هاتف مقدّم المسابقة</button><div class="q2" id="qrhost" hidden></div></div>
+    <div class="hostqr"><button class="btn" id="hqbtn">🧑‍⚖️ حكم المسابقة</button><div class="q2" id="qrhost" hidden></div></div>
     <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div></div></div>`);
   try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
   try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
