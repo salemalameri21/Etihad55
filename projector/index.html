@@ -334,6 +334,11 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+#pz{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.pzb{display:grid;justify-items:center;gap:16px;color:#fff;text-align:center}
+.pzi{font-size:clamp(90px,14vw,180px);line-height:1;animation:rwcup 1.6s ease-in-out infinite}
+.pzt{font-family:var(--display);font-size:clamp(36px,5vw,72px)}
+#hPause{background:rgba(0,0,0,.28)}
 /* شاشة فايز الجولة */
 #rwin{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#2a2a2a,#0a0a0a 60%,#000);color:#fff;overflow:hidden}
 #rwin[hidden]{display:none}
@@ -479,7 +484,7 @@ body{font-size:18px;font-weight:700;color:#111}
     <button id="nReset">تصفير</button>
   </nav>
 </aside>
-<header class="top"><h1 id="hTitle">مسابقة عيد الاتحاد</h1><span class="sub" id="hSub"></span><span class="turn" id="hTurn" hidden></span><button class="endr" id="hEnd" hidden>✕ إنهاء الجولة</button></header>
+<header class="top"><h1 id="hTitle">مسابقة عيد الاتحاد</h1><span class="sub" id="hSub"></span><span class="turn" id="hTurn" hidden></span><button class="endr" id="hPause" hidden>⏸ إيقاف مؤقت</button><button class="endr" id="hEnd" hidden>✕ إنهاء الجولة</button></header>
 <main id="stage"></main>
 <footer id="scores" aria-label="لوحة النقاط"></footer>
 <div id="modal" role="dialog" aria-modal="true"></div>
@@ -827,6 +832,12 @@ function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===
     setTimeout(()=>{$('rwt').hidden=true;$('rwf').hidden=false;sfx.win();burst();setTimeout(burst,600);setTimeout(burst,1300)},1000);
     if(!(S.gifts=S.gifts||[]).includes(w.t.id))S.gifts.push(w.t.id);save()}
   o.onclick=e=>{if(e.target.id==='rwok'){o.hidden=true;o.innerHTML=''}}}
+
+/* إيقاف مؤقت: يوقّف العداد والصوت، وتكمّل من نفس الثانية */
+function pauseGame(){if($('pz'))return;const run=!!T.id;if(run){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}hush();
+  const o=document.createElement('div');o.id='pz';o.innerHTML=`<div class="pzb"><div class="pzi">⏸</div><div class="pzt">متوقف شوي</div><button class="btn primary xl" id="pzgo">▶ كمّل</button></div>`;document.body.appendChild(o);
+  $('pzgo').onclick=()=>{o.remove();if(run&&T.left>0){tDraw();timerRun()}}}
+$('hPause').onclick=pauseGame;
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
   const col=['#D8102A','#00732F','#141414','#FFFFFF','#D9A21B'],P=Array.from({length:120},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*26,vy:-Math.random()*22-4,w:6+Math.random()*8,h:9+Math.random()*9,r:Math.random()*6,c:col[Math.floor(Math.random()*5)]}));
   const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.8;p.vx*=.98;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
@@ -854,8 +865,9 @@ let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.we
   if(!QEL){try{QEL=new Audio('audio/beep.mp3');QEL.muted=true;QEL.play().then(()=>{QEL.pause();QEL.muted=false}).catch(()=>{QEL.muted=false})}catch(e){}}
   if(ALMok)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.currentTime=0;ALM.muted=false;ALMok=true}).catch(()=>{ALM.muted=false})}catch(e){}};
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
-function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;tDraw();
-  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
+function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;T.onEnd=onEnd;tDraw();timerRun()}
+function timerRun(){clearInterval(T.id);
+  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){const f=T.onEnd;timerStop();sfx.bad();f&&f()}},1000)}
 function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
@@ -1278,7 +1290,7 @@ function go(v){
   if(v==='hub'&&S.rs&&S.rs.v!==v){const rs=S.rs;S.rs=null;save();const w=roundWinner(rs);if(w){go2(v);return revealWinner(w,rs)}}
   if(RV&&(!S.rs||S.rs.v!==v))S.rs={v,base:Object.fromEntries(S.teams.map(t=>[t.id,t.score]))};
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const hp=$('hPause');if(hp)hp.hidden=(v==='hub'||v==='setup'||v==='podium');const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
