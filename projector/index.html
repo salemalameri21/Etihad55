@@ -1229,7 +1229,9 @@ final(){head('التحدي الأخير','سؤال للحريم وسؤال لل�
     draw();playSeq(['audio/ft_'+F.act+'.mp3','audio/f'+(F.qi+1)+'.mp3']);timerStart(T1,'qt',timeout);sync()}
   function timeout(){if(!mine())return;if(F.phase==='q')toSteal();else if(F.phase==='steal')finish('none')}
   function toSteal(){F.phase='steal';F.act=other(F.owner);draw();playSeq(['audio/fs_'+F.act+'.mp3','audio/f'+(F.qi+1)+'.mp3']);timerStart(T2,'qt',timeout);sync();setTimeout(()=>{if(mine()&&F.phase==='steal')sfx.buzz()},700)}
-  function finish(w){timerStop();hush();F.phase='reveal';F.win=w;if(w==='m'||w==='w')F.score[w]++;draw();sync()}
+  /* إذا ولا فريق عرف: يطلع الجواب، وبعد 5 ثواني ننتقل للسؤال اللي بعده بروحه */
+  function finish(w){timerStop();hush();F.phase='reveal';F.win=w;if(w==='m'||w==='w')F.score[w]++;draw();sync();
+    if(w==='none'){const qi=F.qi;let n=5;const tk=()=>{if(!mine()||F.qi!==qi||F.phase!=='reveal')return;const e=$('fauto');if(e)e.textContent='· السؤال اللي بعده بعد '+n;if(n--<=0)return next();setTimeout(tk,1000)};tk()}}
   function answer(side,i){if(!mine()||(F.phase!=='q'&&F.phase!=='steal')||side!==F.act||F.picks[side]!=null||!(i>=0&&i<3))return;
     if(Object.values(F.picks).includes(i))return;F.picks[side]=i;
     if(i===ci()){bigOK();finish(side)}else{bigX();if(F.phase==='q')toSteal();else finish('none')}}
@@ -1239,8 +1241,8 @@ final(){head('التحدي الأخير','سؤال للحريم وسؤال لل�
       <div class="fboard">${panel('m')}<div class="fmid"><span class="fqn">سؤال <b>${F.qi+1}</b> من ${FINALQ.length}</span>${rv?'':'<span class="timer" id="qt"></span>'}</div>${panel('w')}</div>
       <div class="qtext">${esc(q.text)}</div>
       <div class="xopts" style="width:min(100%,1000px)">${q.opts.map((o,i)=>{const pk=who(i),ok=i===c;return `<button class="btn ${rv&&ok?'yes':(pk&&!ok)||(rv&&!ok)?'no':''}" data-i="${i}" ${rv||pk?'disabled':''}>${esc(o)}${pk}</button>`}).join('')}</div>
-      ${rv?`<h2 style="font-size:clamp(24px,3vw,46px)">${F.win==='none'?'ولا حد أخذ النقطة':'النقطة لـ'+SIDES[F.win].n+' '+SIDES[F.win].i}</h2><div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
-       :`<p class="lead">📱 ${SIDES[F.act].n} يختارون جوابهم من التلفون. ما عندهم تلفون؟ اضغط جوابهم هنا.</p><div class="row"><button class="btn" id="fagain">🔁 عيد السؤال</button><button class="btn" id="frev">أظهر الجواب بدون نقاط</button></div>`}
+      ${rv?`<h2 style="font-size:clamp(24px,3vw,46px)">${F.win==='none'?'ولا حد أخذ النقطة <span id="fauto" style="font-size:.6em;color:var(--mute)"></span>':'النقطة لـ'+SIDES[F.win].n+' '+SIDES[F.win].i}</h2><div class="row"><button class="btn primary xl" id="fnext">${F.qi+1>=FINALQ.length?'النتيجة النهائية':'السؤال اللي بعده'}</button></div>`
+       :`<div class="row"><button class="btn" id="fagain">🔁 عيد السؤال</button><button class="btn" id="frev">أظهر الجواب بدون نقاط</button></div>`}
     </div>`;
     if($('qt'))tDraw();
     stage.querySelectorAll('.xopts [data-i]').forEach(b=>b.onclick=()=>answer(F.act,+b.dataset.i));
