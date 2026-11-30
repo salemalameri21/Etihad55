@@ -153,6 +153,13 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .pts{color:var(--red);font-family:var(--display);font-size:1.5em}
 .timer{font-family:var(--display);font-size:1.9em;width:2em;height:2em;border-radius:50%;border:4px solid var(--green);display:grid;place-items:center;color:var(--green);font-variant-numeric:tabular-nums}
 .timer.low{border-color:var(--red);color:var(--red)}
+/* آخر 3 ثواني: الشاشة تومض بالأحمر وكرت السؤال يرجف */
+body.panic::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;animation:panicbg .5s infinite alternate}
+@keyframes panicbg{from{background:rgba(206,17,38,0)}to{background:rgba(206,17,38,.32)}}
+body.panic .qcard{animation:panicq .18s infinite alternate;box-shadow:0 0 0 8px var(--red),0 0 60px 10px rgba(206,17,38,.8)}
+@keyframes panicq{from{transform:scale(1) rotate(-.7deg)}to{transform:scale(1.02) rotate(.7deg)}}
+body.panic .timer,body.panic .bigtimer{animation:panict .5s infinite alternate}
+@keyframes panict{from{transform:scale(1)}to{transform:scale(1.35)}}
 .qtext{font-weight:800;font-size:clamp(26px,4.2vw,66px);line-height:1.35;text-wrap:balance}
 .qtext.emoji{font-size:clamp(60px,11vw,150px);letter-spacing:.1em}
 .qdesc{font-size:clamp(20px,2.4vw,36px);font-weight:500;line-height:1.6;max-width:30ch;margin:0 auto}
@@ -659,10 +666,10 @@ $('scores').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 
 /* ============ المؤقت ============ */
 let T={id:null,left:0,el:''};
-function tDraw(){const e=$(T.el);if(e){e.textContent=T.left;e.classList.toggle('low',T.left<=5)}}
+function tDraw(){const e=$(T.el);if(e){e.textContent=T.left;e.classList.toggle('low',T.left<=3)}document.body.classList.toggle('panic',!!T.id&&T.left<=3&&T.left>0)}
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;tDraw();
   T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)sfx.tick();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
-function timerStop(){clearInterval(T.id);T.id=null}
+function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
 function openM(html){modal.innerHTML=`<div class="qcard">${html}</div>`;modal.classList.add('on')}
