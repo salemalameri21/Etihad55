@@ -71,6 +71,7 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 @keyframes fl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .hjrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.hj{font:inherit;font-weight:800;font-size:1.4em;padding:18px 8px;border-radius:14px;border:2px solid #141414;color:#fff}.hj.ok{background:#00732F}.hj.no{background:#141414}.hj:disabled{opacity:.4}
+.xcl{display:grid;gap:6px;margin-top:12px}.xcl>div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:800}.xcl>div.me{border-color:var(--gold);background:#FFF4D6}.xcl b{background:#141414;color:#fff;border-radius:999px;padding:0 8px;margin-inline-end:6px}
 </style>
 </head>
 <body>
@@ -204,6 +205,14 @@ function render(){
     document.querySelectorAll('[data-m]:not([disabled])').forEach(b=>b.onclick=()=>{b.disabled=true;tx({type:'mem-pick',i:Number(b.dataset.m)})});return}
   const X=S.xo;
   if(X&&(X.players.X===my||X.players.O===my)){prevArm=false;return xoView(X)}
+  if(S.xoC&&!X){prevArm=false;const C=S.xoC,nm=id=>{const t=S.teams.find(x=>x.id===id);return t?esc(t.icon)+' '+esc(t.name):''};
+    const k=C.pairs.findIndex(p=>p.a===my||p.b===my);
+    const list=`<div class="xcl">${C.pairs.map((p,i)=>`<div class="${i===k?'me':''}"><b>${i+1}</b> ${nm(p.a)} ✕ ${nm(p.b)}${p.w!=null&&p.w!==-1?' 🏆':''}</div>`).join('')}</div>`;
+    if(k>=0){status('مواجهتكم رقم '+(k+1)+' ⚔️','ok');return body(list+'<div class="hint">انتظروا دوركم، واللعب يكون من هالتلفون</div>')}
+    const opts=C.un.filter(id=>id!==my);
+    status('⚔️ اختاروا الفريق اللي تبون تتحدونه','go');
+    body((opts.length?`<div class="teams">${opts.map(id=>{const t=S.teams.find(x=>x.id===id);return t?`<button class="tb" data-ch="${id}" style="--tc:${okColor(t.color)}"><i>${esc(t.icon)}</i>${esc(t.name)}</button>`:''}).join('')}</div>`:'<div class="hint">ما في فريق فاضي الحين، المقدّم بيختار لكم خصم</div>')+list);
+    document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ch]').forEach(x=>x.disabled=true);tx({type:'xo-chal',to:Number(b.dataset.ch)});vib(40)});return}
   prevTurn=false;
   if(X){const a=S.teams.find(x=>x.id===X.players.X),b=S.teams.find(x=>x.id===X.players.O);
     status('مباراة إكس-أو على الشاشة');

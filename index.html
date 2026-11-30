@@ -333,6 +333,11 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+.xopairs{display:grid;gap:8px;width:min(100%,760px)}
+.xop{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:1.15em}
+.xop>b{background:var(--ink);color:#fff;border-radius:999px;min-width:1.8em;text-align:center}
+.xop span{color:var(--red);font-family:var(--display)}
+.xop.next{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,162,27,.25)}.xop.done{opacity:.6}
 .flypts{direction:ltr;position:fixed;left:0;top:0;z-index:95;pointer-events:none;font-family:var(--display);font-size:clamp(48px,7vw,110px);color:#fff;background:var(--c);border-radius:999px;padding:.05em .45em;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 4px #fff inset;white-space:nowrap}
 #stage{position:relative}
 #jets{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:3}
@@ -749,7 +754,7 @@ function hearts(){tone(659,.2,'sine',.15);tone(784,.2,'sine',.15,.15);tone(1047,
   (function f(t){x.clearRect(0,0,c.width,c.height);x.font='30px serif';P.forEach(p=>{p.y-=p.v;x.font=p.s+'px serif';x.fillText('❤️',p.x,p.y)});if(t-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 
 /* ===== فايز الجولة: حركة درامية ===== */
-function roundWinner(rs){const d=S.teams.map(t=>({t,p:t.score-(rs.base[t.id]??t.score)})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
+function roundWinner(m){const d=S.teams.map(t=>({t,p:m[t.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
   const g=S.gifts=S.gifts||[];const pick=d.find(x=>!g.includes(x.t.id))||d[0];return {t:pick.t,p:pick.p,top:d[0].t.id!==pick.t.id?d[0].t:null}}
 function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===rs.v)||{}).n||'';
   let o=$('rwin');if(!o){o=document.createElement('div');o.id='rwin';document.body.appendChild(o)}
@@ -805,7 +810,7 @@ function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 function renderScores(){setTimeout(()=>NET.send(),0);const max=Math.max(0,...S.teams.map(t=>t.score));
   $('scores').innerHTML=S.teams.map(t=>`<div class="sc" data-sc="${t.id}" role="button" tabindex="0" title="اضغط لتعديل النقاط" style="--c:${t.color}">
    <span class="sci">${ic(t)}</span><span class="scn"><small>${tlabel(t)}</small>${t.name&&t.name!==tlabel(t)?`<span>${esc(t.name)}</span>`:""}</span><b class="scv" id="sv${t.id}">${t.score}</b></div>`).join('')}
-function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)();if(p>0)flyPts(id,p)}
+function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;if(ROUNDS.some(r=>r.v===S.view)&&S.view!=='podium'){S.rp=S.rp||{};const m=S.rp[S.view]=S.rp[S.view]||{};m[id]=(m[id]||0)+p}save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)();if(p>0)flyPts(id,p)}
 /* النقاط تطير من نص الشاشة لحساب الفريق تحت */
 function flyPts(id,p){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const card=document.querySelector(`[data-sc="${id}"]`);if(!card)return;
   const t=team(id),r=card.getBoundingClientRect(),f=document.createElement('div');f.className='flypts';f.style.setProperty('--c',t?t.color:'#D9A21B');f.textContent='+'+p;document.body.appendChild(f);
@@ -841,7 +846,7 @@ function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.oncli
 /* mode: award = نختار الأسرة اللي جاوبت · judge = صح أو خطأ لأسرة محددة */
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
-const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
+const NET={hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
   ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;
@@ -863,7 +868,7 @@ const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,on
       else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon})),
-    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,final:this.final||null,mem:this.memF?this.memF():null}},
+    buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,xoC:this.xoC||null,final:this.final||null,mem:this.memF?this.memF():null}},
   send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
   sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
@@ -879,6 +884,7 @@ const NET={hq:null,onJudge:null,memF:null,memG:null,onMemPick:null,final:null,on
     if(d.type==='buzz'&&this.onBuzz)this.onBuzz(id);
     else if(d.type==='xo-pick'&&this.onXoPick)this.onXoPick(id,Number(d.cell));
     else if(d.type==='xo-ans'&&this.onXoAns)this.onXoAns(id,Number(d.i))
+    else if(d.type==='xo-chal'&&this.onXoChal)this.onXoChal(id,Number(d.to))
     else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i),this.uid(c))}
   ,uid(c){return c.uid||(c.uid='u'+Math.random().toString(36).slice(2,9))}
 };
@@ -1003,8 +1009,8 @@ board(){head('لوحة التحدي','صاحب الدور يختار ويجاو�
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,r=+b.dataset.r,it=BOARD[c].q[r];
     ask({tag:BOARD[c].c,q:it[0],a:it[1],pts:(r+1)*100,kid:c===5,owner:cur().id,audio:'audio/b'+(c*5+r+1)+'.mp3',onDone(){u[c+'-'+r]=1;b.classList.add('used');nextTurn()},onSkip(){u[c+'-'+r]=1;save();b.classList.add('used')}})})},
 
-xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعادل يعيدون');showTurn(false);
-  const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null,league:!!league,winId:null};
+xo(preset,league,chal){head('إكس-أو','الفوز بـ300 نقطة، والتعادل يعيدون');showTurn(false);
+  const g={p:[],cells:Array(9).fill(null),cur:0,over:false,msg:'',line:null,q:null,league:!!league,winId:null,chal:chal??null};
   const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   const tm=id=>team(id);
   const L0=()=>S.xoT&&!S.xoT.done&&S.xoT.on;
@@ -1017,12 +1023,31 @@ xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعا
   const usedQ=S.used.xoq=S.used.xoq||[];
   const xa=t=>{const k=XOQ.findIndex(x=>x[0]===t);return k<0?null:'audio/x'+(k+1)+'.mp3'};
   const drawQ=()=>{if(usedQ.length>=XOQ.length)usedQ.length=0;let i;do{i=Math.floor(Math.random()*XOQ.length)}while(usedQ.includes(i));usedQ.push(i);save();return XOQ[i]};
+  /* تحديات: كل فريق يختار خصمه من التلفون، والمواجهات تنلعب بالترتيب */
+  const unp=()=>{const C=S.xoC;const inP=new Set(C.pairs.flatMap(p=>[p[0],p[1]]));return S.teams.filter(t=>!inP.has(t.id)).map(t=>t.id)};
+  const chalScreen=(sel)=>{const C=S.xoC;const un=unp();
+    NET.xoC={pairs:C.pairs.map(p=>({a:p[0],b:p[1],w:p[2]??null})),un};NET.send();
+    NET.onXoChal=(from,to)=>{if(!mine()||g.p.length)return;const u=unp();if(from===to||!u.includes(from)||!u.includes(to))return;C.pairs.push([from,to,null]);save();sfx.ok();chalScreen()};
+    const nk=C.pairs.findIndex(p=>p[2]==null);const nm=id=>esc(team(id)?.name||'');
+    const opts=sel==null?un:S.teams.map(t=>t.id).filter(id=>id!==sel);
+    stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4vw,60px)">⚔️ إكس-أو: كل فريق يتحدى فريق</h2>
+      <p class="lead">من التلفون: اختاروا الفريق اللي تبون تتحدونه. أو اضغط هني فريق وبعده خصمه.</p>
+      <div class="xopairs">${C.pairs.map((p,k)=>`<div class="xop ${p[2]!=null?'done':k===nk?'next':''}"><b>${k+1}</b> ${ic(team(p[0])||{})} ${nm(p[0])} <span>✕</span> ${ic(team(p[1])||{})} ${nm(p[1])}${p[2]===-1?' · تعادل':p[2]!=null?` · 🏆 ${nm(p[2])}`:''}</div>`).join('')||'<p class="lead">للحين ما في مواجهات</p>'}</div>
+      ${opts.length?`<p class="lead" style="margin:0">${sel==null?'فرق بدون خصم:':'اختار خصم '+nm(sel)+':'}</p><div class="row">${opts.map(id=>{const t=team(id);return `<button class="chip" data-tid="${id}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}</button>`}).join('')}</div>`:''}
+      <div class="row">${nk>=0?`<button class="btn primary xl" id="cgo">▶ المواجهة ${nk+1}: ${nm(C.pairs[nk][0])} ضد ${nm(C.pairs[nk][1])}</button>`:''}${sel!=null?'<button class="btn" id="csx">إلغاء</button>':''}<button class="btn" id="cnew">تحديات جديدة</button><button class="btn" id="cmode">طريقة ثانية</button></div></div>`;
+    onChips(stage,id=>{if(sel==null)chalScreen(id);else{C.pairs.push([sel,id,null]);save();chalScreen()}});
+    if($('csx'))$('csx').onclick=()=>chalScreen();
+    if($('cgo'))$('cgo').onclick=()=>{const p=C.pairs[nk];go('xo');V.xo([p[0],p[1]],false,nk)};
+    $('cnew').onclick=()=>{S.xoC={on:true,pairs:[]};save();chalScreen()};
+    $('cmode').onclick=()=>{S.xoC.on=false;save();NET.xoC=null;NET.onXoChal=null;NET.send();pick()}};
   const pick=()=>{
+    if(!g.p.length&&!g.free&&S.xoC&&S.xoC.on)return chalScreen();
     if(!g.p.length&&!g.free){const T=S.xoT;
       stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4vw,64px)">إكس-أو: الفائز يكمّل</h2>
         <p class="lead">${esc(S.teams[0]?.name||'')} ضد ${esc(S.teams[1]?.name||'')}، واللي يفوز يواجه الفريق اللي بعده، لين يلعب الكل. الأخير الباقي هو بطل إكس-أو.${NET.live()?' اللي عندهم تلفونات يلعبون منها.':''}</p>
         ${L0()?`<button class="btn primary xl" id="lgc">▶ كمّل: ${esc(team(T.champ)?.name||'')} ضد ${esc(nextT()?.name||'')}</button><button class="btn" id="lgs">ابدأ الدوري من جديد</button>`:`<button class="btn primary xl" id="lgs">▶ ابدأ الدوري</button>`}
-        <button class="btn" id="fr">مواجهة حرة (تختار فريقين)</button></div>`;
+        <button class="btn primary" id="chg2">⚔️ تحديات: كل فريق يختار خصمه</button><button class="btn" id="fr">مواجهة حرة (تختار فريقين)</button></div>`;
+      $('chg2').onclick=()=>{S.xoC=S.xoC&&S.xoC.pairs?Object.assign(S.xoC,{on:true}):{on:true,pairs:[]};save();chalScreen()};
       $('lgs').onclick=()=>{if(S.teams.length<2)return;S.xoT={on:true,champ:S.teams[0].id,next:1,done:false};save();playLeague()};
       if($('lgc'))$('lgc').onclick=playLeague;$('fr').onclick=()=>{g.free=true;pick()};return}
     stage.innerHTML=`<div class="center"><h2 style="font-size:2.4em">${g.p.length?'ومن اللي يتحدّاهم؟':'اختاروا فريقين للمواجهة'}</h2><p class="lead">الفريق الأول يلعب X والثاني يلعب O.</p><div class="row">${chips(g.p)}</div></div>`;
@@ -1033,6 +1058,12 @@ xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعا
      <div class="xo">${g.cells.map((c,i)=>`<button data-i="${i}" class="${c===0?'x':c===1?'o':''}" ${c!==null||g.over?'disabled':''} style="${g.line&&g.line.includes(i)?'background:#FFF4D6;border-color:var(--gold)':''}" aria-label="خانة ${i+1}">${c===0?'X':c===1?'O':`<small>${i+1}</small>`}</button>`).join('')}</div>
      ${g.over?`<h2 style="font-size:2em">${g.msg}</h2><div class="row" id="xend"></div>`:`<p class="lead">${NET.count(g.p[g.cur])?'اختاروا الخانة من تلفونكم، أو قولوا رقمها.':'قولوا رقم الخانة من مكانكم، وإذا جاوبتوا صح تنحط علامتكم فيها.'}</p>`}</div>`;
     if(g.over){const E=$('xend');
+      if(g.chal!=null&&S.xoC){const C=S.xoC,k=g.chal;
+        if(g.winId==null){E.innerHTML='<button class="btn primary xl" id="rep">🔁 إعادة المواجهة</button>';$('rep').onclick=()=>{go('xo');V.xo(g.p.slice(),false,k)}}
+        else{if(C.pairs[k])C.pairs[k][2]=g.winId;save();const nk=C.pairs.findIndex(p=>p[2]==null),nm=id=>esc(team(id)?.name||'');
+          E.innerHTML=nk>=0?`<button class="btn primary xl" id="nx">المواجهة ${nk+1}: ${nm(C.pairs[nk][0])} ضد ${nm(C.pairs[nk][1])}</button><button class="btn" id="lst">قائمة المواجهات</button>`:`<button class="btn primary xl" id="lst">قائمة المواجهات</button><button class="btn" id="back">رجوع للجولات</button>`;
+          if($('nx'))$('nx').onclick=()=>{const p=C.pairs[nk];go('xo');V.xo([p[0],p[1]],false,nk)};$('lst').onclick=()=>{go('xo');V.xo()};if($('back'))$('back').onclick=()=>go('hub')}
+        return}
       if(g.league){const T=S.xoT;
         if(g.winId==null){E.innerHTML='<button class="btn primary xl" id="rep">🔁 إعادة المواجهة</button>';$('rep').onclick=()=>{go('xo');V.xo(g.p.slice(),true)}}
         else if(T.done){const c=team(T.champ);E.innerHTML=`<h2 style="font-size:clamp(28px,3.4vw,54px);width:100%">🏆 بطل إكس-أو: ${esc(c?.name||'')}</h2><button class="btn primary" id="back">رجوع للجولات</button>`;$('back').onclick=()=>go('hub');sfx.win();burst()}
@@ -1249,11 +1280,11 @@ let spDone=[];
 
 function go(v){
   /* فايز الجولة: نحفظ النقاط أول ما تبدأ الجولة، ولما نرجع للجولات نطلع الفايز */
-  const RV=ROUNDS.some(r=>r.v===v)&&v!=='podium';
-  if(v==='hub'&&S.rs&&S.rs.v!==v){const rs=S.rs;S.rs=null;save();const w=roundWinner(rs);if(w){go2(v);return revealWinner(w,rs)}}
-  if(RV&&(!S.rs||S.rs.v!==v))S.rs={v,base:Object.fromEntries(S.teams.map(t=>[t.id,t.score]))};
+  /* نقاط كل جولة تنحسب بروحها. لوحة التحدي ما يطلع فايزها إلا لما تخلص الأسئلة كلها */
+  const pv=S.view,m=S.rp&&S.rp[pv];
+  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -1276,7 +1307,7 @@ const fsFix=()=>document.body.classList.toggle('fs-touch',!!(document.fullscreen
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)$('nFull').hidden=true;
 $('nReset').onclick=()=>{openM(`<div class="qtext" style="font-size:clamp(24px,3vw,44px)">شو تبغى تصفّر؟</div><div class="row"><button class="btn primary" id="r1">النقاط والأسئلة بس</button><button class="btn dark" id="r2">كل شي، وأبدأ من جديد</button><button class="btn" id="r0">إلغاء</button></div>`);
   $('r0').onclick=closeM;
-  $('r1').onclick=()=>{S.teams.forEach(t=>t.score=0);S.used={};S.turn=0;spDone=[];S.gifts=[];S.rs=null;closeM();go(S.started?'hub':'setup')};
+  $('r1').onclick=()=>{S.teams.forEach(t=>t.score=0);S.used={};S.turn=0;spDone=[];S.gifts=[];S.rp={};closeM();go(S.started?'hub':'setup')};
   $('r2').onclick=()=>{S={teams:[],nid:1,turn:0,used:{},sound:S.sound,read:S.read,started:false,family:''};for(let i=0;i<6;i++)S.teams.push(newTeam());spDone=[];closeM();go('setup')}};
 
 /* ============ التشغيل ============ */
