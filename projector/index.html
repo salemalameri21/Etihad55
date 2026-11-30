@@ -788,7 +788,8 @@ function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(!src)return s
   let done=false;const fb=()=>{done=true};
   try{const a=QA=QEL||new Audio();a.onended=null;a.onerror=fb;a.src=src;a.currentTime=0;a.play().catch(fb)}catch(e){fb()}}
 
-function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
+let lastX=0;
+function feedback(ok){if(!ok){if(Date.now()-lastX<1300)return;lastX=Date.now()}(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
   const d=document.createElement('div');d.className='bigx';d.textContent=ok?'✓':'✕';document.body.appendChild(d);setTimeout(()=>{f.remove();d.remove()},1150);
   if(ok)burst();else{const c=document.querySelector('#modal.on .qcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}}
 /* الخطف: المخطوف منهم يسار، واللي خطفوا يمين، والنقاط تطير بينهم */
@@ -869,7 +870,7 @@ let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.we
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;T.onEnd=onEnd;tDraw();timerRun()}
 function timerRun(){clearInterval(T.id);
-  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){const f=T.onEnd;timerStop();sfx.bad();f&&f()}},1000)}
+  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){const f=T.onEnd;timerStop();feedback(false);f&&f()}},1000)}
 function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
