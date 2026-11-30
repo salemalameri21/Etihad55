@@ -139,7 +139,7 @@ function watchView(){const W=S.watch||{},T=S.teams||[],tm=id=>T.find(x=>x.id===i
   else if(W.q){h+=`<div class="wq"><div class="wt">${esc(W.q.tag||'')}</div><div class="wqt">${esc(W.q.q)}</div>${W.q.a?`<div class="wa">✓ الجواب: ${esc(W.q.a)}</div>`:'<div class="wwait">⏳ ينتظرون الجواب…</div>'}</div>`}
   const srt=[...T].sort((a,b)=>b.score-a.score),mx=Math.max(1,...srt.map(t=>t.score)),md=['🥇','🥈','🥉'];
   h+=`<div class="wlb"><div class="wt">ترتيب الفرق</div>${srt.map((t,i)=>`<div class="wr" style="--tc:${okColor(t.color)}"><span class="wm">${md[i]||i+1}</span><i>${esc(t.icon)}</i><span class="wn">${esc(t.name)}</span><b>${t.score}</b><s style="width:${Math.round(100*Math.max(0,t.score)/mx)}%"></s></div>`).join('')}</div>`;
-  h=`<button class="wsnd ${WAon?'on':''}" id="wsnd">${WAon?'🔊 صوت راشد شغّال':'🔇 اضغط عشان تسمع صوت راشد'}</button>`+h;
+  h=`<button class="wsnd ${WAon?'on':''}" id="wsnd">${WAon?'🔊 الصوت شغّال':'🔇 اضغط إذا تبي تسمع الصوت'}</button>`+h;
   body(h);const bd=$('body');bd.style.justifyContent='flex-start';bd.style.textAlign='start';
   $('wsnd').onclick=()=>{WAon=!WAon;try{localStorage.setItem('e55-wsnd',WAon?'1':'0')}catch(e){}if(WAon){WA=WA||new Audio();WA.src='audio/beep.mp3';WA.play().catch(()=>{})}else{try{WA&&WA.pause()}catch(e){}}watchView()}}
 

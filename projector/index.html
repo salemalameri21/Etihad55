@@ -962,8 +962,8 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
     else if(d.type==='mem-pick'&&this.onMemPick)this.onMemPick(id,Number(d.i),this.uid(c))}
   ,uid(c){return c.uid||(c.uid='u'+Math.random().toString(36).slice(2,9))}
 };
-/* المشاهدين ياخذون تحديث كل ثانية ونص */
-setInterval(()=>{if(!NET.on)return;let st=null;NET.conns.forEach(c=>{if(!c.isWatch)return;st=st||NET.state();try{c.send(Object.assign({},st,{you:null,me:NET.uid(c)}))}catch(e){}})},1500);
+/* المشاهدين ياخذون تحديث كل نص ثانية */
+setInterval(()=>{if(!NET.on)return;let st=null;NET.conns.forEach(c=>{if(!c.isWatch)return;st=st||NET.state();try{c.send(Object.assign({},st,{you:null,me:NET.uid(c)}))}catch(e){}})},500);
 function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
