@@ -613,7 +613,7 @@ function tone(f,d=.15,type='sine',v=.15,w=0){if(!S.sound)return;try{AC=AC||new (
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={ok(){tone(523,.12);tone(659,.12,'sine',.15,.1);tone(784,.3,'sine',.15,.2)},bad(){tone(196,.4,'sawtooth',.1)},
-  tick(){tone(880,.05,'square',.05)},flip(){tone(440,.07,'triangle',.1)},win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.15,i*.14))},
+  tick(){tone(880,.05,'square',.05)},alarm(){[0,.25,.5,.75].forEach((w,i)=>tone(i%2?740:988,.22,'square',.13,w))},flip(){tone(440,.07,'triangle',.1)},win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.15,i*.14))},
   boing(){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
     o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(110,t+.35);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.4)}catch(e){}},
   buzz(){tone(330,.12,'square',.12);tone(495,.25,'square',.12,.1)},
@@ -668,7 +668,7 @@ $('scores').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 let T={id:null,left:0,el:''};
 function tDraw(){const e=$(T.el);if(e){e.textContent=T.left;e.classList.toggle('low',T.left<=3)}document.body.classList.toggle('panic',!!T.id&&T.left<=3&&T.left>0)}
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;tDraw();
-  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)sfx.tick();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
+  T.id=setInterval(()=>{T.left--;if(T.left<=3&&T.left>0)sfx.alarm();else if(T.left<=5&&T.left>0)sfx.tick();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
 function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
