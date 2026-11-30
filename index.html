@@ -691,12 +691,12 @@ const sfx={ok(){tone(523,.12);tone(659,.12,'sine',.15,.1);tone(784,.3,'sine',.15
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.frequency.value=2400;g.gain.value=.6;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}};
 /* القراءة بصوت عالي */
 function say(){} /* صوت الجهاز ملغي، بس صوت راشد */
-let QA=null;
+let QA=null,QEL=null; /* QEL: مشغّل واحد ينفتح بأول لمسة عشان الآيباد يقرا الأسئلة حتى لو انفتحت من التلفونات */
 function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(QA){QA.pause();QA=null}}catch(e){}}
 /* صوت راشد المسجّل، وإذا ما لقاه يقرا بصوت الجهاز */
 function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(!src)return say(txt,force);
   let done=false;const fb=()=>{done=true};
-  try{const a=QA=new Audio(src);a.onerror=fb;a.play().catch(fb)}catch(e){fb()}}
+  try{const a=QA=QEL||new Audio();a.onerror=fb;a.src=src;a.currentTime=0;a.play().catch(fb)}catch(e){fb()}}
 
 function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
   const d=document.createElement('div');d.className='bigx';d.textContent=ok?'✓':'✕';document.body.appendChild(d);setTimeout(()=>{f.remove();d.remove()},1150);
@@ -768,6 +768,7 @@ function tDraw(){const e=$(T.el);if(e){e.textContent=T.left;e.classList.toggle('
 /* الإنذار كملف صوت عشان يشتغل في الآيباد حتى لو الجهاز على الصامت */
 let ALM=null;function alarmBeep(){if(!S.sound)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.currentTime=0;ALM.play().catch(()=>sfx.alarm())}catch(e){sfx.alarm()}}
 let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  if(!QEL){try{QEL=new Audio('audio/beep.mp3');QEL.muted=true;QEL.play().then(()=>{QEL.pause();QEL.muted=false}).catch(()=>{QEL.muted=false})}catch(e){}}
   if(ALMok)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.currentTime=0;ALM.muted=false;ALMok=true}).catch(()=>{ALM.muted=false})}catch(e){}};
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;tDraw();
