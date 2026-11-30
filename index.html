@@ -823,9 +823,9 @@ let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.we
   if(ALMok)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.currentTime=0;ALM.muted=false;ALMok=true}).catch(()=>{ALM.muted=false})}catch(e){}};
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;T.onEnd=onEnd;tDraw();timerRun()}
-function timerRun(){clearInterval(T.id);
+function timerRun(){clearInterval(T.id);{const b=$('hPause');if(b)b.hidden=false}
   T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){const f=T.onEnd;timerStop();feedback(false);f&&f()}},1000)}
-function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
+function timerStop(){clearInterval(T.id);T.id=null;{const b=$('hPause');if(b&&!$('pz'))b.hidden=true}document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
 function openM(html){modal.innerHTML=`<div class="qcard">${html}</div>`;modal.classList.add('on')}
@@ -1247,7 +1247,7 @@ function go(v){
   if(v==='hub'&&S.rs&&S.rs.v!==v){const rs=S.rs;S.rs=null;save();const w=roundWinner(rs);if(w){go2(v);return revealWinner(w,rs)}}
   if(RV&&(!S.rs||S.rs.v!==v))S.rs={v,base:Object.fromEntries(S.teams.map(t=>[t.id,t.score]))};
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const hp=$('hPause');if(hp)hp.hidden=(v==='hub'||v==='setup'||v==='podium');const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
