@@ -449,6 +449,17 @@ body{font-size:18px;font-weight:700;color:#111}
 .setup>h2,.setup>p,.setup>.lead{text-align:center;margin-inline:auto}
 .setup .fam{max-width:520px;margin-inline:auto;width:100%}
 .setup>.row,.setup .row{justify-content:center!important}
+/* الأخضر فوق والأسود تحت أعرض، والموج أكبر */
+.top{min-height:74px;padding:10px 20px}
+.top h1{font-size:38px}
+#scores{padding:12px 10px 10px}
+@media (min-width:721px){
+  .top::after{height:24px;bottom:-23px;background-size:300px 24px}
+  #wvb::before{height:24px;top:-23px;background-size:300px 24px}
+  .rail::after{width:22px;left:-21px;background-size:22px 300px}
+}
+@keyframes wavex{to{background-position-x:300px}}
+@keyframes wavey{to{background-position-y:300px}}
 
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
