@@ -762,9 +762,12 @@ function say(){} /* صوت الجهاز ملغي، بس صوت راشد */
 let QA=null,QEL=null; /* QEL: مشغّل واحد ينفتح بأول لمسة عشان الآيباد يقرا الأسئلة حتى لو انفتحت من التلفونات */
 function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(QA){QA.pause();QA=null}}catch(e){}}
 /* صوت راشد المسجّل، وإذا ما لقاه يقرا بصوت الجهاز */
+/* يشغّل كم مقطع ورا بعض (مثلاً: «فريق الحريم دوركم» وبعده السؤال) */
+function playSeq(srcs,force){if(!S.sound&&!force)return;hush();let k=0;const a=QA=QEL||new Audio();
+  const nx=()=>{if(QA!==a||k>=srcs.length)return;a.onended=()=>{k++;nx()};a.onerror=()=>{k++;nx()};a.src=srcs[k];try{a.currentTime=0}catch(e){}a.play().catch(()=>{k++;nx()})};nx()}
 function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(!src)return say(txt,force);
   let done=false;const fb=()=>{done=true};
-  try{const a=QA=QEL||new Audio();a.onerror=fb;a.src=src;a.currentTime=0;a.play().catch(fb)}catch(e){fb()}}
+  try{const a=QA=QEL||new Audio();a.onended=null;a.onerror=fb;a.src=src;a.currentTime=0;a.play().catch(fb)}catch(e){fb()}}
 
 function feedback(ok){(ok?sfx.ok:sfx.bad)();const f=document.createElement('div');f.className='flash '+(ok?'ok':'bad');document.body.appendChild(f);
   const d=document.createElement('div');d.className='bigx';d.textContent=ok?'✓':'✕';document.body.appendChild(d);setTimeout(()=>{f.remove();d.remove()},1150);
@@ -1211,9 +1214,9 @@ final(){head('التحدي الأخير','سؤال للحريم وسؤال لل�
   function next(){F.qi++;if(F.qi>=FINALQ.length)return end();const r=FINALQ[F.qi];
     F.q={text:r[0],correct:r[1],opts:r.slice(1).sort(()=>Math.random()-.5)};NET.hq={tag:'التحدي الأخير',q:r[0],a:r[1]};
     F.owner=F.act=(F.qi%2===0?'w':'m');F.picks={};F.win=null;F.phase='q';
-    draw();playQ('audio/f'+(F.qi+1)+'.mp3',F.q.text);timerStart(T1,'qt',timeout);sync()}
+    draw();playSeq(['audio/ft_'+F.act+'.mp3','audio/f'+(F.qi+1)+'.mp3']);timerStart(T1,'qt',timeout);sync()}
   function timeout(){if(!mine())return;if(F.phase==='q')toSteal();else if(F.phase==='steal')finish('none')}
-  function toSteal(){F.phase='steal';F.act=other(F.owner);draw();timerStart(T2,'qt',timeout);sync();setTimeout(()=>{if(mine()&&F.phase==='steal')sfx.buzz()},700)}
+  function toSteal(){F.phase='steal';F.act=other(F.owner);draw();playSeq(['audio/fs_'+F.act+'.mp3','audio/f'+(F.qi+1)+'.mp3']);timerStart(T2,'qt',timeout);sync();setTimeout(()=>{if(mine()&&F.phase==='steal')sfx.buzz()},700)}
   function finish(w){timerStop();hush();F.phase='reveal';F.win=w;if(w==='m'||w==='w')F.score[w]++;draw();sync()}
   function answer(side,i){if(!mine()||(F.phase!=='q'&&F.phase!=='steal')||side!==F.act||F.picks[side]!=null||!(i>=0&&i<3))return;
     if(Object.values(F.picks).includes(i))return;F.picks[side]=i;
@@ -1230,7 +1233,7 @@ final(){head('التحدي الأخير','سؤال للحريم وسؤال لل�
     if($('qt'))tDraw();
     stage.querySelectorAll('.xopts [data-i]').forEach(b=>b.onclick=()=>answer(F.act,+b.dataset.i));
     if($('frev'))$('frev').onclick=()=>finish('none');
-    if($('fagain'))$('fagain').onclick=()=>{timerStart(F.phase==='steal'?T2:T1,'qt',timeout);playQ('audio/f'+(F.qi+1)+'.mp3',q.text,true)};
+    if($('fagain'))$('fagain').onclick=()=>{timerStart(F.phase==='steal'?T2:T1,'qt',timeout);playSeq([(F.phase==='steal'?'audio/fs_':'audio/ft_')+F.act+'.mp3','audio/f'+(F.qi+1)+'.mp3'],true)};
     if($('fnext'))$('fnext').onclick=next}
   function end(){F.phase='end';timerStop();const m=F.score.m,w=F.score.w,win=m>w?'m':w>m?'w':'tie';
     stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(34px,5vw,84px)">${win==='tie'?'تعادل! 🤝':'الفوز لـ'+SIDES[win].n+' '+SIDES[win].i+' 🎉'}</h2>${scoreLine()}
