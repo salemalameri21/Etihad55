@@ -89,8 +89,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 /* أسود فخم لامع: بطاقة التتويج ولوحة النقاط */
 .rc.final{background:linear-gradient(155deg,#3a3a3a 0%,#121212 38%,#000 62%,#1e1e1e 100%);border-color:#000;overflow:hidden;text-align:center;justify-items:center;align-content:center;
   box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06)}
-.rc.final::before{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);animation:sheen 5s ease-in-out infinite;pointer-events:none}
-.rc.final .no{font-size:5.2em;line-height:1;filter:drop-shadow(0 6px 14px rgba(217,162,27,.55))}
+.rc.final::before{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);animation:sheen 5s ease-in-out infinite;pointer-events:none;z-index:-1}
+/* زجاج عاكس لكل البطاقات: الأبيض أبيض لامع */
+.rc{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,#fff 0%,#fbfbf8 45%,#efeee9 100%);box-shadow:0 8px 18px rgba(0,0,0,.08),inset 0 1px 0 #fff,inset 0 -2px 6px rgba(0,0,0,.04)}
+.rc:not(.final)::before{content:'';position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.95) 50%,transparent 56%);animation:sheen 6s ease-in-out infinite;pointer-events:none;z-index:-1}
+.rc:not(.final)::after{content:'';position:absolute;inset:0 0 55% 0;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none;border-radius:14px 14px 0 0;z-index:-1}
+.rc.final .no{font-size:3.8em;line-height:1;margin-top:.45em;filter:drop-shadow(0 6px 14px rgba(217,162,27,.55))}
 .rc.final h3{font-size:1.7em}
 .rc.final .meta{inset-inline-end:14px}
 @keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
