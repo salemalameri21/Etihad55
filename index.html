@@ -335,7 +335,9 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 @keyframes brandspin{to{transform:rotate(360deg)}}
 #pz{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 .pzb{display:grid;justify-items:center;gap:16px;color:#fff;text-align:center}
-.pzi{font-size:clamp(90px,14vw,180px);line-height:1;animation:rwcup 1.6s ease-in-out infinite}
+.pzi{width:clamp(110px,14vw,170px);height:clamp(110px,14vw,170px);border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;gap:16%;box-shadow:0 0 40px rgba(255,255,255,.25);animation:pzp 1.6s ease-in-out infinite}
+.pzi::before,.pzi::after{content:'';width:14%;height:44%;background:#fff;border-radius:6px}
+@keyframes pzp{50%{transform:scale(1.06);box-shadow:0 0 60px rgba(255,255,255,.4)}}
 .pzt{font-family:var(--display);font-size:clamp(36px,5vw,72px)}
 #hPause{background:rgba(0,0,0,.28)}
 /* شاشة فايز الجولة */
@@ -767,7 +769,7 @@ function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===
 
 /* إيقاف مؤقت: يوقّف العداد والصوت، وتكمّل من نفس الثانية */
 function pauseGame(){if($('pz'))return;const run=!!T.id;if(run){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}hush();
-  const o=document.createElement('div');o.id='pz';o.innerHTML=`<div class="pzb"><div class="pzi">⏸</div><div class="pzt">متوقف شوي</div><button class="btn primary xl" id="pzgo">▶ كمّل</button></div>`;document.body.appendChild(o);
+  const o=document.createElement('div');o.id='pz';o.innerHTML=`<div class="pzb"><div class="pzi" aria-hidden="true"></div><div class="pzt">متوقف شوي</div><button class="btn primary xl" id="pzgo">▶ كمّل</button></div>`;document.body.appendChild(o);
   $('pzgo').onclick=()=>{o.remove();if(run&&T.left>0){tDraw();timerRun()}}}
 $('hPause').onclick=pauseGame;
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
