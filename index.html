@@ -723,9 +723,9 @@ let QA=null,QEL=null; /* QEL: مشغّل واحد ينفتح بأول لمسة �
 function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(QA){QA.pause();QA=null}}catch(e){}}
 /* صوت راشد المسجّل، وإذا ما لقاه يقرا بصوت الجهاز */
 /* يشغّل كم مقطع ورا بعض (مثلاً: «فريق الحريم دوركم» وبعده السؤال) */
-function playSeq(srcs,force){if(!S.sound&&!force)return;hush();let k=0;const a=QA=QEL||new Audio();
+function playSeq(srcs,force){if(!S.sound&&!force)return;hush();NET.aud={k:Date.now(),s:srcs};let k=0;const a=QA=QEL||new Audio();
   const nx=()=>{if(QA!==a||k>=srcs.length)return;a.onended=()=>{k++;nx()};a.onerror=()=>{k++;nx()};a.src=srcs[k];try{a.currentTime=0}catch(e){}a.play().catch(()=>{k++;nx()})};nx()}
-function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(!src)return say(txt,force);
+function playQ(src,txt,force){if(!S.sound&&!force)return;hush();if(src)NET.aud={k:Date.now(),s:[src]};if(!src)return say(txt,force);
   let done=false;const fb=()=>{done=true};
   try{const a=QA=QEL||new Audio();a.onended=null;a.onerror=fb;a.src=src;a.currentTime=0;a.play().catch(fb)}catch(e){fb()}}
 
@@ -875,7 +875,7 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
   /* وضع المشاهد: معلومات تنعرض للضيوف بس */
   watchInfo(){if(![...this.conns].some(c=>c.isWatch))return null;const r=ROUNDS.find(x=>x.v===S.view),qa=$('qa'),open=modal.classList.contains('on');
     const tt=S.teams[S.turn];return {round:r?r.n:(S.view==='hub'?'شاشة الجولات':''),turn:$('hTurn')&&!$('hTurn').hidden&&tt?tt.id:null,
-      q:this.hq&&open?{tag:this.hq.tag,q:this.hq.q,a:qa&&!qa.hidden?this.hq.a:null}:null,win:this.win&&Date.now()-this.win.t<15000?this.win:null}},
+      q:this.hq&&open?{tag:this.hq.tag,q:this.hq.q,a:qa&&!qa.hidden?this.hq.a:null}:null,win:this.win&&Date.now()-this.win.t<15000?this.win:null,aud:this.aud&&Date.now()-this.aud.k<20000?this.aud:null}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
   live(){return this.on&&[...this.conns].some(c=>team(c.team))},
   msg(c,d){if(!d||typeof d!=='object')return;
