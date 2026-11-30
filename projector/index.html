@@ -334,6 +334,7 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+.flypts{direction:ltr;position:fixed;left:0;top:0;z-index:95;pointer-events:none;font-family:var(--display);font-size:clamp(48px,7vw,110px);color:#fff;background:var(--c);border-radius:999px;padding:.05em .45em;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 4px #fff inset;white-space:nowrap}
 #stage{position:relative}
 #jets{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:3}
 .hub{position:relative;z-index:1}
@@ -872,7 +873,12 @@ function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 function renderScores(){setTimeout(()=>NET.send(),0);const max=Math.max(0,...S.teams.map(t=>t.score));
   $('scores').innerHTML=S.teams.map(t=>`<div class="sc" data-sc="${t.id}" role="button" tabindex="0" title="اضغط لتعديل النقاط" style="--c:${t.color}">
    <span class="sci">${ic(t)}</span><span class="scn"><small>${tlabel(t)}</small>${t.name&&t.name!==tlabel(t)?`<span>${esc(t.name)}</span>`:""}</span><b class="scv" id="sv${t.id}">${t.score}</b></div>`).join('')}
-function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)()}
+function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)();if(p>0)flyPts(id,p)}
+/* النقاط تطير من نص الشاشة لحساب الفريق تحت */
+function flyPts(id,p){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const card=document.querySelector(`[data-sc="${id}"]`);if(!card)return;
+  const t=team(id),r=card.getBoundingClientRect(),f=document.createElement('div');f.className='flypts';f.style.setProperty('--c',t?t.color:'#D9A21B');f.textContent='+'+p;document.body.appendChild(f);
+  const x0=innerWidth/2,y0=innerHeight*.42,x1=r.left+r.width/2,y1=r.top+r.height/2;
+  f.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.4)`,opacity:0},{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1.4)`,opacity:1,offset:.25},{transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(.6)`,opacity:.9}],{duration:1300,delay:650,fill:'backwards',easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{f.remove();card.animate([{transform:'scale(1)'},{transform:'scale(1.12)',boxShadow:'0 0 0 4px var(--c),0 0 26px var(--c)'},{transform:'scale(1)'}],{duration:600});try{tone(988,.12,'triangle',.12);tone(1318,.16,'triangle',.12,.1)}catch(e){}}}
 /* تعديل النقاط يدوي: تضغط على الفريق تحت، يطلع لك زيد ونقّص */
 $('scores').addEventListener('click',e=>{const c=e.target.closest('[data-sc]');if(!c)return;const id=+c.dataset.sc,t=team(id);if(!t)return;
   let a=$('adj');if(!a){a=document.createElement('div');a.id='adj';document.body.appendChild(a)}
