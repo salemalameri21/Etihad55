@@ -326,10 +326,10 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 #rwin[hidden]{display:none}
 .rwt{position:absolute;top:6vh;left:0;right:0;text-align:center;font-family:var(--display);font-size:clamp(28px,4vw,60px);text-shadow:0 4px 20px rgba(0,0,0,.6)}
 .rwc{position:relative;width:0;height:0;top:6vh}
-.rwi{position:absolute;left:0;top:0;width:clamp(110px,12vw,170px);margin-left:calc(clamp(110px,12vw,170px)/-2);margin-top:-70px;display:grid;justify-items:center;gap:6px;text-align:center}
+.rwi{position:absolute;left:0;top:0;width:clamp(110px,12vw,170px);margin-left:calc(clamp(110px,12vw,170px)/-2);margin-top:-70px;display:grid;justify-items:center;gap:16px;text-align:center}
 .rwi .rwa{width:clamp(70px,8vw,110px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(34px,4vw,56px);background:var(--c);box-shadow:0 0 0 4px #fff3,0 10px 24px #000a;overflow:hidden}
 .rwi .rwa img{width:100%;height:100%;object-fit:cover}
-.rwi b{font-size:clamp(15px,1.6vw,24px);text-shadow:0 2px 8px #000}
+.rwi b{font-size:clamp(15px,1.6vw,24px);text-shadow:0 2px 8px #000;margin-top:4px}
 .rwi.hot .rwa{box-shadow:0 0 0 6px var(--gold),0 0 40px 10px rgba(217,162,27,.7);transform:scale(1.15)}
 .rwi.hot b{color:var(--gold)}
 .rwf{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;animation:rwpop .7s cubic-bezier(.2,1.4,.4,1)}
@@ -1007,6 +1007,12 @@ xo(preset,league){head('إكس-أو','الفوز بـ300 نقطة، والتعا
   if(g.p.length===2){draw();sync()}else pick()},
 
 wheel(){head('عجلة التحديات','كل فريق يلف العجلة في دوره');showTurn();
+  /* لفّة كاملة: لما كل الفرق تلف مرة، نطلع إشارة إن الجولة خلصت */
+  S.used.wSp=S.used.wSp||0;
+  const wTurn=()=>{nextTurn();S.used.wSp++;save();if(S.used.wSp>=S.teams.length&&S.used.wSp%S.teams.length===0)setTimeout(wDone,1600)};
+  const wDone=()=>{if(S.view!=='wheel')return;openM(`<div style="font-size:clamp(60px,8vw,110px);line-height:1.2">✅</div><div class="qtext" style="font-size:clamp(28px,3.6vw,56px)">خلصت لفّة كل الفرق!</div><p class="lead" style="margin:auto">كل فريق لف العجلة مرة.</p>
+    <div class="row"><button class="btn primary xl" id="wfin">🏆 إنهاء الجولة وإعلان الفايز</button><button class="btn" id="wmore">نكمّل لفّة ثانية</button></div>`);sfx.win();burst();
+    $('wfin').onclick=()=>{closeM();go('hub')};$('wmore').onclick=closeM};
   const n=WHEEL.length,a=360/n,fills=['#D8102A','#FFFFFF','#00732F','#141414'];let segs='';
   WHEEL.forEach((w,i)=>{const r=d=>(d-90)*Math.PI/180,x0=100+96*Math.cos(r(i*a)),y0=100+96*Math.sin(r(i*a)),x1=100+96*Math.cos(r((i+1)*a)),y1=100+96*Math.sin(r((i+1)*a)),f=fills[i%4];
     segs+=`<path d="M100 100L${x0.toFixed(2)} ${y0.toFixed(2)}A96 96 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${f}" stroke="#141414" stroke-width=".6"/>
@@ -1021,15 +1027,15 @@ wheel(){head('عجلة التحديات','كل فريق يلف العجلة في
     rot=Math.ceil(rot/360)*360+360*5+(360-mid)+(Math.random()-.5)*a*.6;$('wh').style.transform=`rotate(${rot}deg)`;
     for(let k=0;k<16;k++)setTimeout(sfx.tick,k*k*16);
     setTimeout(()=>{busy=false;challenge(WHEEL[i])},4800)};
-  function done(){closeM();nextTurn()}
+  function done(){closeM();wTurn()}
   const WA={'هدية':1,'النشيد':2,'سبع أكلات':3,'خطف':4,'تحدي الصغار':5,'الإمارات السبع':6};
   function challenge(w){const t=cur(),who=`${ic(t)} ${esc(t.name)}`;if(WA[w.s])playQ('audio/w'+WA[w.s]+'.mp3','');
-    if(w.quick){const q=drawQuick();return ask({tag:w.e+' '+w.s,who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,audio:'audio/q'+(QUICK.indexOf(q)+1)+'.mp3',onDone(ok){if(ok)addScore(t.id,w.quick);nextTurn()}})}
+    if(w.quick){const q=drawQuick();return ask({tag:w.e+' '+w.s,who,q:q[0],a:q[1],pts:w.quick,mode:'judge',time:20,audio:'audio/q'+(QUICK.indexOf(q)+1)+'.mp3',onDone(ok){if(ok)addScore(t.id,w.quick);wTurn()}})}
     const topRow=`<button class="qx" id="wx" aria-label="سكّر وعيد اللفّة">✕</button><div class="qtop"><span class="tag">${w.e} ${w.s}</span><span>${who}</span><span class="pts">${w.gift||w.steal||w.pts} نقطة</span>${w.time?'<span class="timer" id="qt"></span>':''}</div><div class="qdesc">${w.d}</div>`;
     const again=()=>{const r=$('wx');if(r)r.onclick=closeM;const row=modal.querySelector('.row');if(row&&!$('wagain')){row.insertAdjacentHTML('beforeend','<button class="btn" id="wagain">عيد اللفّة</button>');$('wagain').onclick=closeM}};
     if(w.gift){openM(topRow+`<div class="row"><button class="btn good xl" id="ok">استلموا الهدية</button></div>`);$('ok').onclick=()=>{addScore(t.id,w.gift);done()};again();return}
     if(w.steal){openM(topRow+`<div class="row" id="vic">${chips([t.id])}<button class="btn" id="no">نسامحهم</button></div>`);
-      onChips($('vic'),id=>{closeM();stealAnim(id,t.id,w.steal,nextTurn)});$('no').onclick=()=>{hearts();done()};again();return}
+      onChips($('vic'),id=>{closeM();stealAnim(id,t.id,w.steal,wTurn)});$('no').onclick=()=>{hearts();done()};again();return}
     const word=w.words?ACT[Math.floor(Math.random()*ACT.length)]:null;
     if(word){NET.hq={tag:'تمثيل صامت',q:'الكلمة اللي يمثّلها',a:word};NET.send()}
     openM(topRow+`${word?'<div class="row" id="wd"><button class="btn dark" id="wshow">👁 أظهر الكلمة للممثل بس</button></div>':''}<div class="row" id="ca"><button class="btn primary xl" id="st">ابدأ الوقت</button></div>`);$('qt').textContent=w.time;again();
