@@ -901,18 +901,16 @@ function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeou
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">📱 ${k}</span></span>`}).join('');
   const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الفرق جاهزة ✓':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع…':'نجهّز الغرفة…'}
-function phonesModal(){if(!NET.on)return;
-  openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(NET.url())}</div></div>
-    <div class="pright"><h2 style="font-size:clamp(28px,3.4vw,54px);color:var(--green)">📱 صوّروا الباركود<br>واختاروا فريقكم</h2><div class="hint" id="pst"></div>
-    <div class="row" id="pcnt"></div>
-    <div class="hostqr"><button class="btn" id="hqbtn">🧑‍⚖️ حكم المسابقة</button><button class="btn" id="wqbtn">👀 مشاهدين</button><div class="q2" id="qrhost" hidden></div><div class="q2" id="qrwatch" hidden></div></div>
-    <div class="row"><button class="btn primary xl" id="pok">تم</button><button class="btn" id="pnew">غرفة جديدة</button></div></div></div>`);
-  try{new QRCode($('qrhost'),{text:NET.url()+'&host=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
-  try{new QRCode($('qrwatch'),{text:NET.url()+'&watch=1',width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
-  try{new QRCode($('qrbig'),{text:NET.url(),width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=NET.url()}
-  $('hqbtn').onclick=()=>{const q=$('qrhost');q.hidden=!q.hidden;$('qrwatch').hidden=true};
-  $('wqbtn').onclick=()=>{const q=$('qrwatch');q.hidden=!q.hidden;$('qrhost').hidden=true};
-  $('pok').onclick=closeM;$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
+function phonesModal(mode='teams'){if(!NET.on)return;
+  /* باركود واحد كبير يتبدّل: الفرق، أو حكم المسابقة، أو المشاهدين */
+  const M={teams:{u:NET.url(),t:'📱 صوّروا الباركود<br>واختاروا فريقكم',c:'var(--green)'},host:{u:NET.url()+'&host=1',t:'🧑‍⚖️ حكم المسابقة<br><small style="font-size:.5em;color:var(--mute)">لا تورّيه أحد، فيه الأجوبة</small>',c:'var(--ink)'},watch:{u:NET.url()+'&watch=1',t:'👀 مشاهدين<br><small style="font-size:.5em;color:var(--mute)">يتابعون المسابقة مباشرة</small>',c:'#1F6FB5'}}[mode];
+  openM(`<div class="pgrid"><div class="pleft"><div class="qrbig" id="qrbig"></div><div class="url">${esc(M.u)}</div></div>
+    <div class="pright"><h2 style="font-size:clamp(28px,3.4vw,54px);color:${M.c}">${M.t}</h2>${mode==='teams'?'<div class="hint" id="pst"></div><div class="row" id="pcnt"></div>':''}
+    <div class="row pmodes"><button class="btn ${mode==='teams'?'dark':''}" data-pm="teams">📱 الفرق</button><button class="btn ${mode==='host'?'dark':''}" data-pm="host">🧑‍⚖️ حكم المسابقة</button><button class="btn ${mode==='watch'?'dark':''}" data-pm="watch">👀 مشاهدين</button></div>
+    <div class="row"><button class="btn primary xl" id="pok">تم</button>${mode==='teams'?'<button class="btn" id="pnew">غرفة جديدة</button>':''}</div></div></div>`);
+  try{new QRCode($('qrbig'),{text:M.u,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrbig').textContent=M.u}
+  modal.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>phonesModal(b.dataset.pm));
+  $('pok').onclick=closeM;if($('pnew'))$('pnew').onclick=()=>{NET.newRoom();phonesModal()};netUI()}
 
 function ask({tag,q,a,pts,mode='award',time=30,big,who,kid,opts,owner,onDone,onSkip,audio}){
   const o=opts?[...opts].sort(()=>Math.random()-.5):null;
