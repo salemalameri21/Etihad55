@@ -668,11 +668,12 @@ $('scores').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 let T={id:null,left:0,el:''};
 function tDraw(){const e=$(T.el);if(e){e.textContent=T.left;e.classList.toggle('low',T.left<=3)}document.body.classList.toggle('panic',!!T.id&&T.left<=3&&T.left>0)}
 /* الإنذار كملف صوت عشان يشتغل في الآيباد حتى لو الجهاز على الصامت */
-let ALM=null;function alarmBeep(){if(!S.sound)return;try{ALM=ALM||new Audio('audio/alarm.mp3');ALM.currentTime=0;ALM.play().catch(()=>sfx.alarm())}catch(e){sfx.alarm()}}
-document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
-  if(!ALM){try{ALM=new Audio('audio/alarm.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.muted=false}).catch(()=>{ALM.muted=false})}catch(e){}}},true);
+let ALM=null;function alarmBeep(){if(!S.sound)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.currentTime=0;ALM.play().catch(()=>sfx.alarm())}catch(e){sfx.alarm()}}
+let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  if(ALMok)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.currentTime=0;ALM.muted=false;ALMok=true}).catch(()=>{ALM.muted=false})}catch(e){}};
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;tDraw();
-  T.id=setInterval(()=>{T.left--;if(T.left<=3&&T.left>0)alarmBeep();else if(T.left<=5&&T.left>0)sfx.tick();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
+  T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){timerStop();sfx.bad();onEnd&&onEnd()}},1000)}
 function timerStop(){clearInterval(T.id);T.id=null;document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
