@@ -334,6 +334,15 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+/* الشيخ زايد، طيّب الله ثراه: بجانب الجولات */
+.hubw{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,20vw,280px);gap:clamp(10px,1.2vw,18px);align-items:stretch;position:relative;z-index:1}
+.hubw .hub{grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr))}
+.zayed{position:relative;border-radius:22px;overflow:hidden;padding:5px;background:linear-gradient(180deg,#EF3340 0 25%,#00732F 25% 50%,#fff 50% 75%,#141414 75%);box-shadow:0 14px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:420px}
+.zimg{flex:1;border-radius:17px 17px 0 0;background:url('zayed.jpg') center 12%/cover no-repeat;min-height:260px}
+.zcap{background:linear-gradient(160deg,#2e2e2e,#000 55%,#111);border-radius:0 0 17px 17px;padding:12px 10px 14px;text-align:center;display:grid;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.zcap b{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.6vw,42px);color:#D9A21B;line-height:1.2;text-shadow:0 2px 10px rgba(217,162,27,.35)}
+.zcap small{color:#e9e5dc;font-size:clamp(11px,.95vw,15px);font-weight:700;line-height:1.5}
+@media (max-width:720px){.hubw{grid-template-columns:1fr}.hubw .hub{grid-template-columns:1fr 1fr}.zayed{order:-1;min-height:0;flex-direction:row}.zimg{min-height:150px;border-radius:17px 0 0 17px}.zcap{border-radius:0 17px 17px 0;align-content:center;width:45%}}
 .xopairs{display:grid;gap:8px;width:min(100%,760px)}
 .xop{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:1.15em}
 .xop>b{background:var(--ink);color:#fff;border-radius:999px;min-width:1.8em;text-align:center}
@@ -426,9 +435,11 @@ body{font-size:18px;font-weight:700;color:#111}
 .rail nav button{font-size:17px;font-weight:800;padding:10px 4px;background:rgba(0,0,0,.22)}
 /* الجولات: 4 + 4 + 3 في النص */
 #stage{display:flex;flex-direction:column}
-#stage>.hub,#stage>.scroll{margin-block:auto}
-.hub{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#stage>.hubw,#stage>.scroll{margin-block:auto}
+.hubw{grid-template-columns:minmax(0,1fr) 210px;gap:10px}
+.hubw .hub{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .hub .rc{flex:0 0 calc(25% - 8px)}
+.zayed{min-height:0}.zimg{min-height:0}
 .rc{padding:10px 12px;gap:4px;border-width:3px}
 .rc .no{font-size:2.1em}
 .rc h3{font-size:1.45em;line-height:1.15}
@@ -477,6 +488,15 @@ body{font-size:18px;font-weight:700;color:#111}
 @keyframes wavex{to{background-position-x:300px}}
 @keyframes wavey{to{background-position-y:300px}}
 #stage{padding-bottom:22px}
+/* الجولات مع صورة الشيخ زايد: أضغط شوي عشان تطلع كاملة */
+.hubw{grid-template-columns:minmax(0,1fr) 190px}
+.hubw .rc{padding:7px 10px;gap:2px}
+.hubw .rc .no{font-size:1.8em}
+.hubw .rc h3{font-size:1.3em}
+.hubw .rc p{font-size:14.5px;line-height:1.3}
+.hubw .rc .art{height:1.6em}
+.hubw .rc.final .no{font-size:2.3em;margin-top:.15em}
+.zcap{padding:8px 8px 10px}.zcap b{font-size:30px}.zcap small{font-size:11.5px}
 
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -1074,7 +1094,8 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
 
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
-  stage.innerHTML=`<div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>`;
+  stage.innerHTML=`<div class="hubw"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>
+    <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside></div>`;
   stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));jets()},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
