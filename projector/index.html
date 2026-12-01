@@ -916,9 +916,9 @@ let JT=null,JN=0;
 function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let c=$('jets');if(!c){c=document.createElement('canvas');c.id='jets';}stage.prepend(c);
   const fly=()=>{if(S.view!=='intro'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=Math.max(stage.clientHeight,stage.scrollHeight);c.style.height=H+'px';
-    const x=c.getContext('2d'),R=Math.min(W,H),sz=Math.max(30,R*.072),gap=sz*.8,dur=6200,t0=performance.now(),PT=[],m=sz*6;
+    const x=c.getContext('2d'),R=Math.min(W,H),sz=Math.max(30,R*.072),gap=sz*.8,dur0=6200,t0=performance.now(),PT=[],m=sz*6,m2=m+gap*16,dur=dur0*(W+m+m2)/(W+2*m);
     /* مرة من تحت اليمين لفوق اليسار، ومرة العكس */
-    const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m,H*.06]]:[[W+m,H*.72],[W*.5,H*.42],[-m,H*.06]];
+    const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m2,H*.06-gap*4]]:[[W+m,H*.72],[W*.5,H*.42],[-m2,H*.06-gap*4]];
     const ctr=u=>{const v=1-u;return [v*v*P[0][0]+2*v*u*P[1][0]+u*u*P[2][0],v*v*P[0][1]+2*v*u*P[1][1]+u*u*P[2][1]]};
     const hd=u=>{const v=1-u,dx=2*v*(P[1][0]-P[0][0])+2*u*(P[2][0]-P[1][0]),dy=2*v*(P[1][1]-P[0][1])+2*u*(P[2][1]-P[1][1]),l=Math.hypot(dx,dy);return [dx/l,dy/l]};
     /* رأس سهم: الأحمر على الأطراف، والأبيض بين الأخضر والأسود عشان يبين */
