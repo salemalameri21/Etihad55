@@ -334,15 +334,21 @@ i>img.av,.sci>img.av{width:100%;height:100%}
   .brand b{font-size:clamp(32px,3.3vw,52px);margin-top:0}
 }
 @keyframes brandspin{to{transform:rotate(360deg)}}
+/* إطار البطاقات: ألوان العلم الفاتحة تلف ببطء */
+@property --rca{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hub .rc:not(.final){border:3px solid transparent;background:linear-gradient(160deg,#fff 0%,#fbfbf8 45%,#efeee9 100%) padding-box,conic-gradient(from var(--rca),#9ED5B1,#FFFFFF,#BDBDBD,#F6A9B1,#9ED5B1) border-box;animation:rcspin 9s linear infinite}
+.hub .rc.final{border:3px solid transparent;background:linear-gradient(155deg,#3a3a3a 0%,#121212 38%,#000 62%,#1e1e1e 100%) padding-box,conic-gradient(from var(--rca),#E7C26A,#5a4a1f,#FFE9A8,#5a4a1f,#E7C26A) border-box;animation:rcspin 9s linear infinite}
+.hub .rc:nth-child(2n){animation-duration:11s;animation-direction:reverse}
+@keyframes rcspin{to{--rca:360deg}}
 /* الشيخ زايد، طيّب الله ثراه: بجانب الجولات */
-.hubw{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,20vw,280px);gap:clamp(10px,1.2vw,18px);align-items:stretch;position:relative;z-index:1}
+.hubw{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,23vw,310px);gap:clamp(10px,1.2vw,18px);align-items:stretch;position:relative;z-index:1}
 .hubw .hub{grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr))}
 .zayed{position:relative;display:flex;flex-direction:column;min-height:420px;overflow:visible}
 /* الصورة تذوب في الخلفية من الأطراف، وتتحرك ببطء شديد كأن الكاميرا تقرّب */
 .zimg{flex:1;min-height:260px;position:relative;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to right,#000 45%,transparent 98%),linear-gradient(to bottom,transparent 0,#000 10%,#000 72%,transparent 100%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,#000 45%,transparent 98%),linear-gradient(to bottom,transparent 0,#000 10%,#000 72%,transparent 100%);mask-composite:intersect}
-.zimg::before{content:'';position:absolute;inset:-4%;background:url('zayed.jpg') center 12%/cover no-repeat;animation:zken 22s ease-in-out infinite alternate;transform-origin:45% 25%}
+  -webkit-mask-image:linear-gradient(to right,#000 70%,transparent 100%),linear-gradient(to bottom,#000 0,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,#000 70%,transparent 100%),linear-gradient(to bottom,#000 0,#000 80%,transparent 100%);mask-composite:intersect}
+.zimg::before{content:'';position:absolute;inset:-4%;background:url('zayed.jpg') 40% 0/auto 165% no-repeat;animation:zken 22s ease-in-out infinite alternate;transform-origin:45% 25%}
 @keyframes zken{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(1.5%,1%)}}
 .zcap{margin-top:-28px;position:relative;text-align:center;display:grid;gap:2px;padding:0 6px 4px}
 .zcap b{font-family:var(--display);font-weight:400;font-size:clamp(28px,2.8vw,46px);color:#B8860B;line-height:1.15;text-shadow:0 2px 0 #fff,0 6px 18px rgba(184,134,11,.35)}
@@ -494,7 +500,7 @@ body{font-size:18px;font-weight:700;color:#111}
 @keyframes wavey{to{background-position-y:300px}}
 #stage{padding-bottom:22px}
 /* الجولات مع صورة الشيخ زايد: أضغط شوي عشان تطلع كاملة */
-.hubw{grid-template-columns:minmax(0,1fr) 190px}
+.hubw{grid-template-columns:minmax(0,1fr) 235px}
 .hubw .rc{padding:7px 10px;gap:2px}
 .hubw .rc .no{font-size:1.8em}
 .hubw .rc h3{font-size:1.3em}
@@ -888,7 +894,7 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
     const pos=(j,u)=>{const X=j.dir>0?-sz*2+(W+sz*4)*u:W+sz*2-(W+sz*4)*u;const Y=H*(.16+j.k*.075)+Math.sin(u*Math.PI*2+(j.dir>0?0:Math.PI))*H*.035;return [X,Y]};
     const f=now=>{if(S.view!=='hub'||!c.isConnected)return;const t=now-t0,u=t/dur;x.clearRect(0,0,W,H);
       /* ما نرسم فوق صورة الشيخ زايد، طيّب الله ثراه */
-      x.save();const zd=stage.querySelector('.zayed');if(zd){const cr=c.getBoundingClientRect(),zr=zd.getBoundingClientRect();x.beginPath();x.rect(0,0,W,H);x.rect(zr.left-cr.left-6,zr.top-cr.top-6,zr.width+12,zr.height+12);x.clip('evenodd')}
+      x.save();const zd=stage.querySelector('.zayed');if(zd){const cr=c.getBoundingClientRect(),zr=zd.getBoundingClientRect();x.beginPath();x.rect(0,0,W,H);x.ellipse(zr.left-cr.left+zr.width/2,zr.top-cr.top+zr.height/2,zr.width*.62,zr.height*.56,0,0,Math.PI*2);x.clip('evenodd')}
       if(u<1)J.forEach(j=>{const [X,Y]=pos(j,u);for(let n=0;n<2;n++)PT.push({x:X-j.dir*sz*.6+(Math.random()-.5)*6,y:Y+(Math.random()-.5)*6,vx:(Math.random()-.5)*.35-j.dir*.15,vy:.15+Math.random()*.35,r:1.5+Math.random()*2.5,a:.5,col:j.col})});
       for(let i=PT.length-1;i>=0;i--){const q=PT[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.012;q.r+=.03;q.a-=.0042;if(q.a<=0||q.y>H+20){PT.splice(i,1);continue}
         x.globalAlpha=q.a;x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();if(q.col==='#FFFFFF'){x.globalAlpha=q.a*.35;x.strokeStyle='#bbb';x.lineWidth=1;x.stroke()}}
