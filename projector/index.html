@@ -1155,7 +1155,7 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
 intro(){head('مسابقة عيد الاتحاد','');showTurn(false);const fam=S.family.trim();
   stage.innerHTML=`<div class="welc"><div class="wside"><div class="w55">55</div><h2>عيد <em>الاتحاد</em></h2><p>الثاني من ديسمبر</p></div>
     <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"><div class="zfull"></div></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside>
-    <div class="wside">${fam?`<p>مسابقة</p><div class="wfam">عائلة ${esc(fam)}</div>`:''}<p>عشر جولات · فريق واحد يتوّج</p><button class="wgo" id="wgo">يلا نبدأ</button></div></div>`;
+    <div class="wside">${fam?`<p>مسابقة</p><div class="wfam">عائلة ${esc(fam)}</div>`:''}<button class="wgo" id="wgo">يلا نبدأ</button></div></div>`;
   $('wgo').onclick=()=>go(S.started?'hub':'setup');jets()},
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
