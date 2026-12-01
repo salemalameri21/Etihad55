@@ -362,6 +362,23 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .zcap{margin-top:4px!important}
 .zcap b{background:linear-gradient(180deg,#e7c35a,#a87410 70%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 6px 12px rgba(184,134,11,.3))}
 .zcap b::after{content:'';display:block;height:2px;width:60%;margin:4px auto 0;background:linear-gradient(90deg,transparent,#c8a040,transparent)}
+/* الصفحة الافتتاحية: صورة الشيخ زايد في النص، والطيارات تستعرض وراها */
+.welc{position:relative;z-index:4;min-height:100%;height:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(12px,2.5vw,40px);padding:0 clamp(6px,2vw,30px)}
+.welc .zayed{min-height:0;height:100%;width:clamp(200px,30vw,46vh)}
+.welc .zimg{min-height:0}
+.welc .zcap b{font-size:clamp(34px,4vw,58px)}.welc .zcap small{font-size:clamp(13px,1.2vw,18px)}
+.wside{display:grid;gap:clamp(8px,1.4vh,16px);justify-items:center;text-align:center}
+.wside h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,4.2vw,62px);line-height:1.2;color:#141414;margin:0}
+.wside h2 em{font-style:normal;color:#D8102A}
+.wside p{font-size:clamp(15px,1.6vw,23px);font-weight:800;color:#3b3730;margin:0}
+.w55{font-family:var(--display);font-size:clamp(90px,11.5vw,170px);line-height:.9;background:linear-gradient(180deg,#e7c35a,#a87410 75%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 10px 18px rgba(184,134,11,.35))}
+.wfam{font-family:var(--display);font-size:clamp(22px,2.5vw,36px);color:#00732F;line-height:1.35}
+.wgo{font:inherit;font-weight:900;font-size:clamp(24px,2.7vw,40px);color:#fff;border:0;border-radius:999px;padding:clamp(12px,1.6vh,18px) clamp(36px,4.5vw,64px);margin-top:8px;cursor:pointer;background:linear-gradient(180deg,#e8334a,#b50d22);box-shadow:0 10px 26px rgba(216,16,42,.4),inset 0 2px 0 rgba(255,255,255,.35);outline:3px solid #D9A21B;outline-offset:4px;animation:wpulse 2.4s ease-in-out infinite}
+@keyframes wpulse{50%{transform:scale(1.045)}}
+body.vintro #scores>*{visibility:hidden}
+.brand{cursor:pointer}
+.hubw.solo{grid-template-columns:minmax(0,1fr)!important}
+@media (max-width:720px){.welc{grid-template-columns:1fr;height:auto}.welc .zayed{width:min(70vw,300px);height:auto;flex-direction:column}.welc .zimg{min-height:420px;border-radius:0}.welc .zcap{width:auto}}
 @media (max-width:720px){.hubw{grid-template-columns:1fr}.hubw .hub{grid-template-columns:1fr 1fr}.zayed{order:-1;min-height:0;flex-direction:row}.zimg{min-height:150px;border-radius:17px 0 0 17px}.zcap{margin-top:0;align-content:center;width:45%}}
 .xopairs{display:grid;gap:8px;width:min(100%,760px)}
 .xop{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:1.15em}
@@ -818,10 +835,10 @@ $('hPause').onclick=pauseGame;
 let JT=null,JN=0;
 function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let c=$('jets');if(!c){c=document.createElement('canvas');c.id='jets';}stage.prepend(c);
-  const fly=()=>{if(S.view!=='hub'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=Math.max(stage.clientHeight,stage.scrollHeight);c.style.height=H+'px';
+  const fly=()=>{if(S.view!=='intro'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=Math.max(stage.clientHeight,stage.scrollHeight);c.style.height=H+'px';
     const x=c.getContext('2d'),R=Math.min(W,H),sz=Math.max(30,R*.072),gap=sz*.8,dur=6200,t0=performance.now(),PT=[],m=sz*6;
     /* مرة من تحت اليمين لفوق اليسار، ومرة العكس */
-    const P=(JN++%2)?[[-m,H*.96],[W*.55,H*.74],[W+m,H*.06]]:[[W+m,H*.96],[W*.45,H*.74],[-m,H*.06]];
+    const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m,H*.06]]:[[W+m,H*.72],[W*.5,H*.42],[-m,H*.06]];
     const ctr=u=>{const v=1-u;return [v*v*P[0][0]+2*v*u*P[1][0]+u*u*P[2][0],v*v*P[0][1]+2*v*u*P[1][1]+u*u*P[2][1]]};
     const hd=u=>{const v=1-u,dx=2*v*(P[1][0]-P[0][0])+2*u*(P[2][0]-P[1][0]),dy=2*v*(P[1][1]-P[0][1])+2*u*(P[2][1]-P[1][1]),l=Math.hypot(dx,dy);return [dx/l,dy/l]};
     /* رأس سهم: الأحمر على الأطراف، والأبيض بين الأخضر والأسود عشان يبين */
@@ -834,7 +851,7 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
       x.lineWidth=Math.max(1,s*.06);x.strokeStyle='#D9A21B';x.stroke();
       x.fillStyle='#7fd0ff';x.beginPath();x.ellipse(s*.48,0,s*.2,s*.065,0,0,7);x.fill();
       x.fillStyle='#D8102A';x.fillRect(-s*.6,-s*.8,s*.12,s*.3);x.fillRect(-s*.6,s*.5,s*.12,s*.3);x.restore()};
-    const f=now=>{if(S.view!=='hub'||!c.isConnected)return;const t=now-t0,u=t/dur;x.clearRect(0,0,W,H);
+    const f=now=>{if(S.view!=='intro'||!c.isConnected)return;const t=now-t0,u=t/dur;x.clearRect(0,0,W,H);
       if(u<1)J.forEach(j=>{const [X,Y,hx,hy]=pos(j,u),tx=X-hx*sz*.45,ty=Y-hy*sz*.45,lx=j[3]??tx,ly=j[4]??ty,n=Math.max(1,Math.ceil(Math.hypot(tx-lx,ty-ly)/(gap*.22)));for(let k=1;k<=n;k++)PT.push({x:lx+(tx-lx)*k/n+(Math.random()-.5)*2,y:ly+(ty-ly)*k/n+(Math.random()-.5)*2,vx:(Math.random()-.5)*.1,vy:(Math.random()-.5)*.1+.03,r:gap*.4,a:.72,b:now,col:j[2]});j[3]=tx;j[4]=ty});
       for(let i=PT.length-1;i>=0;i--){const q=PT[i];const age=(now-q.b)/2600;q.x+=q.vx;q.y+=q.vy;q.r+=.03;q.a=.72*(1-age);if(q.a<=0){PT.splice(i,1);continue}
         if(q.col==='#FFFFFF'){x.globalAlpha=q.a*.28;x.fillStyle='#8f98a6';x.beginPath();x.arc(q.x,q.y+1,q.r+1.6,0,7);x.fill()}
@@ -1046,11 +1063,15 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
   $('addT').onclick=()=>{if(S.teams.length>=10)return;S.teams.push(newTeam());save();draw();renderScores()};
   $('go').onclick=()=>{S.teams.forEach((t,i)=>{if(!t.name.trim())t.name='الفريق '+(ORD[i]||i+1)});S.started=true;save();go('hub')}},
 
+intro(){head('مسابقة عيد الاتحاد','');showTurn(false);const fam=S.family.trim();
+  stage.innerHTML=`<div class="welc"><div class="wside"><div class="w55">55</div><h2>عيد <em>الاتحاد</em></h2><p>الثاني من ديسمبر</p></div>
+    <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"><div class="zfull"></div></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside>
+    <div class="wside">${fam?`<p>مسابقة</p><div class="wfam">عائلة ${esc(fam)}</div>`:''}<p>عشر جولات · فريق واحد يتوّج</p><button class="wgo" id="wgo">يلا نبدأ</button></div></div>`;
+  $('wgo').onclick=()=>go(S.started?'hub':'setup');jets()},
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
-  stage.innerHTML=`<div class="hubw"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>
-    <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"><div class="zfull"></div></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside></div>`;
-  stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));jets()},
+  stage.innerHTML=`<div class="hubw solo"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div></div>`;
+  stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));const jc=$('jets');if(jc)jc.remove()},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
   const u=S.used.board=S.used.board||{};
@@ -1335,7 +1356,7 @@ function go(v){
   const pv=S.view,m=S.rp&&S.rp[pv];
   if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -1345,6 +1366,7 @@ function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidt
     if(t-t0<7000&&S.view==='podium')requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 
 /* ============ أزرار الشريط ============ */
+document.querySelector('.brand').onclick=()=>{if(S.view==='hub'||S.view==='setup')go('intro')};
 $('nHome').onclick=()=>{closeM();go(S.started?'hub':'setup')};
 $('nTeams').onclick=()=>{closeM();go('setup')};
 $('nPhones').onclick=()=>{if(S.view==='xo'&&NET.xo&&NET.xo.q)return;closeM();phonesModal()};
@@ -1366,7 +1388,7 @@ function start(data){let d=data&&data.teams?data:null;
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(d&&Array.isArray(d.teams)&&d.teams.length>=2)S=Object.assign(S,d);
   if(!S.teams.length)for(let i=0;i<6;i++)S.teams.push(newTeam());
-  S.used=S.used||{};if(!S.rv){S.sound=true;S.rv=2}if(S.rv<2){S.sound=true;S.rv=2}soundLbl();NET.start();go(S.started?'hub':'setup')}
+  S.used=S.used||{};if(!S.rv){S.sound=true;S.rv=2}if(S.rv<2){S.sound=true;S.rv=2}soundLbl();NET.start();go('intro')}
 try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
