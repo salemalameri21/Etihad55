@@ -38,7 +38,8 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:b
 .brand b{font-family:var(--display);font-weight:400;font-size:clamp(46px,5.4vw,96px);display:block;margin-top:2px}
 .rail nav{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:auto}
 .rail nav button{background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:9px 4px;font-weight:700;font-size:.74em;width:100%}
-.rail nav button:hover{background:#fff;color:var(--red)}
+@media (hover:hover){.rail nav button:hover{background:#fff;color:var(--red)}}
+.rail nav button.on,body .rail nav button#nHome.on{background:#fff;color:var(--red)}
 
 /* الشريط الأخضر */
 .top{grid-column:2;background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;padding:10px clamp(16px,2vw,32px);min-height:clamp(52px,6vh,84px);flex-wrap:wrap}
@@ -1439,7 +1440,7 @@ function go(v){
   const pv=S.view,m=S.rp&&S.rp[pv];
   if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -1450,7 +1451,7 @@ function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidt
 
 /* ============ أزرار الشريط ============ */
 document.querySelector('.brand').onclick=()=>{if(S.view==='hub'||S.view==='setup')go('intro')};
-$('nHome').onclick=()=>{closeM();go(S.started?'hub':'setup')};
+$('nHome').onclick=()=>{closeM();go(S.view==='hub'?'intro':(S.started?'hub':'setup'))};
 $('nTeams').onclick=()=>{closeM();go('setup')};
 $('nPhones').onclick=()=>{if(S.view==='xo'&&NET.xo&&NET.xo.q)return;closeM();phonesModal()};
 const soundLbl=()=>$('nSound').textContent='الصوت: '+(S.sound?'شغّال':'مطفي');
