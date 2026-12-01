@@ -869,12 +869,15 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
     const hd=u=>{const v=1-u,dx=2*v*(P[1][0]-P[0][0])+2*u*(P[2][0]-P[1][0]),dy=2*v*(P[1][1]-P[0][1])+2*u*(P[2][1]-P[1][1]),l=Math.hypot(dx,dy);return [dx/l,dy/l]};
     /* رأس سهم: الأحمر على الأطراف، والأبيض بين الأخضر والأسود عشان يبين */
     const J=[[0,0,'#141414'],[1,-1,'#FFFFFF'],[1,1,'#FFFFFF'],[2,-2,'#00843D'],[2,2,'#00843D'],[3,-3,'#D8102A'],[3,3,'#D8102A']];
-    /* الطيارتين الحمر يلفّون حول التشكيل وهم ماشين معاه في نفس المسار، فدخانهم الأحمر يلتف على باقي الألوان */
-    const RA=gap*3.4,RB=gap*3.8;
-    const zr=(j,u)=>j[2]==='#D8102A'?Math.cos(u*Math.PI*2*4)*(j[1]>0?1:-1):0;
-    const base=(j,u)=>{const [cx,cy]=ctr(u),[hx,hy]=hd(u);let f=-j[0]*gap*1.25,p=j[1]*gap;
-      if(j[2]==='#D8102A'){const th=u*Math.PI*2*4;p=(j[1]>0?1:-1)*RA*Math.sin(th);f=-gap*1.25+RB*Math.cos(th)}
-      return [cx+hx*f-hy*p,cy+hy*f+hx*p]};
+    /* الطيارتين الحمر يمشون مع التشكيل، وفي لحظتين يرسمون لفّة دايرية مع بعض للخارج (وحدة فوق ووحدة تحت)، وبعدها يسرعون ويرجعون مكانهم بدون ما يسبقون التشكيل */
+    const LP=[.24,.62],LW=.15,LK=1.3,LR=gap*2.7;
+    const slot=(j,u)=>{const [cx,cy]=ctr(u),[hx,hy]=hd(u),f=-j[0]*gap*1.25,p=j[1]*gap;return [cx+hx*f-hy*p,cy+hy*f+hx*p]};
+    const inLoop=u=>{for(const a of LP)if(u>=a&&u<a+LW)return (u-a)/LW*Math.PI*2;return null};
+    const zr=(j,u)=>{if(j[2]!=='#D8102A')return 0;const ph=inLoop(u);return ph===null?0:Math.sin(ph)};
+    const base=(j,u)=>{if(j[2]!=='#D8102A')return slot(j,u);const sd=j[1]>0?1:-1;let q=u;
+      for(const a of LP){if(u>=a&&u<a+LW){const [x,y]=slot(j,a),[hx,hy]=hd(a),nx=-hy*sd,ny=hx*sd,ph=(u-a)/LW*Math.PI*2,fw=LR*Math.sin(ph),ou=LR*(1-Math.cos(ph));return [x+hx*fw+nx*ou,y+hy*fw+ny*ou]}
+        if(u>=a+LW)q=Math.min(q,a+(u-a-LW)*(1+LK))}
+      return slot(j,q)};
     const pos=(j,u)=>{const [X,Y]=base(j,u),[X2,Y2]=base(j,Math.min(1,u+.002));let dx=X2-X,dy=Y2-Y,l=Math.hypot(dx,dy);if(l<1e-6){[dx,dy]=hd(u);l=1}return [X,Y,dx/l,dy/l]};
     const plane=(X,Y,ang,k=1)=>{const s=sz/2*k;x.save();x.translate(X,Y);x.rotate(ang);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=3;
       x.beginPath();x.moveTo(s*1.15,0);x.quadraticCurveTo(s*.6,-s*.13,s*.2,-s*.15);x.lineTo(-s*.35,-s*.82);x.lineTo(-s*.62,-s*.82);x.lineTo(-s*.42,-s*.17);x.lineTo(-s*.78,-s*.42);x.lineTo(-s*.95,-s*.42);x.lineTo(-s*.82,-s*.1);x.lineTo(-s*.92,0);
