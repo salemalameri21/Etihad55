@@ -388,8 +388,9 @@ body.vintro #scores>*{visibility:hidden}
 .xop.next{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,162,27,.25)}.xop.done{opacity:.6}
 .flypts{direction:ltr;position:fixed;left:0;top:0;z-index:95;pointer-events:none;font-family:var(--display);font-size:clamp(48px,7vw,110px);color:#fff;background:var(--c);border-radius:999px;padding:.05em .45em;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 4px #fff inset;white-space:nowrap}
 #stage{position:relative}
-#jets{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:3}
+#jets{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .hub{position:relative;z-index:1}
+#mpz,.mpz{position:fixed;left:clamp(10px,1.6vw,22px);bottom:clamp(10px,1.6vw,22px);z-index:21;background:#141414;color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:10px 20px;font:inherit;font-weight:800;font-size:clamp(15px,1.3vw,20px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #pz{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 .pzb{display:grid;justify-items:center;gap:16px;color:#fff;text-align:center}
 .pzi{width:clamp(110px,14vw,170px);height:clamp(110px,14vw,170px);border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;gap:16%;box-shadow:0 0 40px rgba(255,255,255,.25);animation:pzp 1.6s ease-in-out infinite}
@@ -836,7 +837,7 @@ $('hPause').onclick=pauseGame;
 let JT=null,JN=0;
 function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let c=$('jets');if(!c){c=document.createElement('canvas');c.id='jets';}stage.prepend(c);
-  const fly=()=>{if(S.view!=='intro'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=Math.max(stage.clientHeight,stage.scrollHeight);c.style.height=H+'px';
+  const fly=()=>{if(S.view!=='intro'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=stage.clientHeight;c.style.height=H+'px';
     const x=c.getContext('2d'),R=Math.min(W,H),sz=Math.max(30,R*.072),gap=sz*.8,dur0=6200,t0=performance.now(),PT=[],m=sz*6,m2=m+gap*16,dur=dur0*(W+m+m2)/(W+2*m);
     /* مرة من تحت اليمين لفوق اليسار، ومرة العكس */
     const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m2,H*.06-gap*4]]:[[W+m,H*.72],[W*.5,H*.42],[-m2,H*.06-gap*4]];
@@ -905,8 +906,10 @@ let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.we
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;T.onEnd=onEnd;tDraw();timerRun()}
 function timerRun(){clearInterval(T.id);{const b=$('hPause');if(b)b.hidden=false}
+  /* نافذة السؤال تغطي الشريط الفوقاني، فنحط زر إيقاف داخلها */
+  if(modal.classList.contains('on')&&!$('mpz')){modal.insertAdjacentHTML('beforeend','<button class="mpz" id="mpz">⏸ إيقاف مؤقت</button>');$('mpz').onclick=e=>{e.stopPropagation();pauseGame()}}
   T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)alarmBeep();tDraw();if(T.left<=0){const f=T.onEnd;timerStop();feedback(false);f&&f()}},1000)}
-function timerStop(){clearInterval(T.id);T.id=null;{const b=$('hPause');if(b&&!$('pz'))b.hidden=true}document.body.classList.remove('panic')}
+function timerStop(){clearInterval(T.id);T.id=null;{const b=$('hPause');if(b&&!$('pz'))b.hidden=true;const m=$('mpz');if(m&&!$('pz'))m.remove()}document.body.classList.remove('panic')}
 
 /* ============ النافذة ============ */
 function openM(html){modal.innerHTML=`<div class="qcard">${html}</div>`;modal.classList.add('on')}
