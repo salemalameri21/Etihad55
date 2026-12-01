@@ -870,10 +870,10 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
     /* رأس سهم: الأحمر على الأطراف، والأبيض بين الأخضر والأسود عشان يبين */
     const J=[[0,0,'#141414'],[1,-1,'#FFFFFF'],[1,1,'#FFFFFF'],[2,-2,'#00843D'],[2,2,'#00843D'],[3,-3,'#D8102A'],[3,3,'#D8102A']];
     /* الطيارتين الحمر يلفّون حول التشكيل وهم ماشين معاه في نفس المسار، فدخانهم الأحمر يلتف على باقي الألوان */
-    const RA=gap*3.4,RB=gap*5.2;
-    const zr=(j,u)=>j[2]==='#D8102A'?Math.cos(u*Math.PI*2*2.2)*(j[1]>0?1:-1):0;
+    const RA=gap*3.4,RB=gap*3.8;
+    const zr=(j,u)=>j[2]==='#D8102A'?Math.cos(u*Math.PI*2*4)*(j[1]>0?1:-1):0;
     const base=(j,u)=>{const [cx,cy]=ctr(u),[hx,hy]=hd(u);let f=-j[0]*gap*1.25,p=j[1]*gap;
-      if(j[2]==='#D8102A'){const th=u*Math.PI*2*2.2;p=(j[1]>0?1:-1)*RA*Math.sin(th);f+=RB*(Math.cos(th)-1)}
+      if(j[2]==='#D8102A'){const th=u*Math.PI*2*4;p=(j[1]>0?1:-1)*RA*Math.sin(th);f=-gap*1.25+RB*Math.cos(th)}
       return [cx+hx*f-hy*p,cy+hy*f+hx*p]};
     const pos=(j,u)=>{const [X,Y]=base(j,u),[X2,Y2]=base(j,Math.min(1,u+.002));let dx=X2-X,dy=Y2-Y,l=Math.hypot(dx,dy);if(l<1e-6){[dx,dy]=hd(u);l=1}return [X,Y,dx/l,dy/l]};
     const plane=(X,Y,ang,k=1)=>{const s=sz/2*k;x.save();x.translate(X,Y);x.rotate(ang);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=3;
