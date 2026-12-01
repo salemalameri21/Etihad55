@@ -841,17 +841,27 @@ function head(t,sub=''){$('hTitle').textContent=t;$('hSub').textContent=sub}
 let AC;
 /* صوت هدير الطيارات الحربية وهي تعبر الشاشة: يعلى وينزل مع مرورها */
 let JNB=null;
+/* هدير F-16: رجّة ثقيلة، وهدير المحرك مع الحارق اللاحق، وصفير التوربين ينزل مع مرور الطيارة */
 function jetSound(ms,dir){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')return;
-  const t=AC.currentTime,L=ms/1000;
-  if(!JNB){JNB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=JNB.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5+(Math.random()*2-1)*.35}}
+  const t=AC.currentTime,L=ms/1000+1.8,pk=t+L*.47,R=AC.sampleRate;
+  if(!JNB){JNB=AC.createBuffer(2,R*3,R);for(let ch=0;ch<2;ch++){const d=JNB.getChannelData(ch);let b=0,w=0;for(let i=0;i<d.length;i++){const r=Math.random()*2-1;b=(b+.02*r)/1.02;w=.97*w+.03*r;let v=b*3.2+w*1.6+r*.25;if(Math.random()<.0009)v+=(Math.random()<.5?-1:1)*(1.2+Math.random());d[i]=v}}}
+  const out=AC.createDynamicsCompressor();out.threshold.value=-32;out.ratio.value=12;out.attack.value=.003;out.knee.value=6;out.release.value=.3;
+  const M=AC.createGain();M.gain.value=1.6;out.connect(M);
+  let dst=M;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.setValueAtTime(-.95*dir,t);p.pan.linearRampToValueAtTime(.95*dir,t+L*.9);M.connect(p);p.connect(AC.destination)}else M.connect(AC.destination);
+  const env=(g,peak,base)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(base,t+L*.18);g.gain.exponentialRampToValueAtTime(peak,pk);g.gain.exponentialRampToValueAtTime(peak*.45,pk+L*.12);g.gain.exponentialRampToValueAtTime(.0001,t+L)};
   const src=AC.createBufferSource();src.buffer=JNB;src.loop=true;
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(2600,t+L*.48);lp.frequency.linearRampToValueAtTime(380,t+L);
-  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+L*.45);g.gain.exponentialRampToValueAtTime(.18,t+L*.6);g.gain.exponentialRampToValueAtTime(.0001,t+L);
-  const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(95,t+L*.45);o.frequency.linearRampToValueAtTime(48,t+L);
-  const ol=AC.createBiquadFilter();ol.type='lowpass';ol.frequency.value=220;const og=AC.createGain();og.gain.value=.35;
-  let out=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.setValueAtTime(-.9*dir,t);p.pan.linearRampToValueAtTime(.9*dir,t+L);g.connect(p);out=p}
-  src.connect(lp);lp.connect(g);o.connect(ol);ol.connect(og);og.connect(g);out.connect(AC.destination);
-  src.start(t);o.start(t);src.stop(t+L+.1);o.stop(t+L+.1)}catch(e){}}
+  /* رجّة منخفضة تحس فيها */
+  const lo=AC.createBiquadFilter();lo.type='lowpass';lo.frequency.value=160;const gl=AC.createGain();env(gl,1.6,.25);src.connect(lo);lo.connect(gl);gl.connect(out);
+  /* الهدير الأساسي: يفتح لما تقرب ويقفل لما تبعد */
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.6;bp.frequency.setValueAtTime(350,t);bp.frequency.exponentialRampToValueAtTime(1900,pk);bp.frequency.exponentialRampToValueAtTime(300,t+L);
+  const gm=AC.createGain();env(gm,1.3,.12);src.connect(bp);bp.connect(gm);gm.connect(out);
+  /* شرار الحارق اللاحق */
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const gh=AC.createGain();env(gh,.45,.03);src.connect(hp);hp.connect(gh);gh.connect(out);
+  /* صفير التوربين ونزلة الدوبلر */
+  const wh=AC.createOscillator();wh.type='sawtooth';wh.frequency.setValueAtTime(2300,t);wh.frequency.linearRampToValueAtTime(2100,pk-.15);wh.frequency.exponentialRampToValueAtTime(1150,pk+.6);wh.frequency.linearRampToValueAtTime(1000,t+L);
+  const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=1800;wf.Q.value=3;const gw=AC.createGain();env(gw,.07,.01);wh.connect(wf);wf.connect(gw);gw.connect(out);
+  const ru=AC.createOscillator();ru.type='sawtooth';ru.frequency.setValueAtTime(48,t);ru.frequency.linearRampToValueAtTime(62,pk);ru.frequency.linearRampToValueAtTime(38,t+L);const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=140;const gr=AC.createGain();env(gr,.7,.08);ru.connect(rf);rf.connect(gr);gr.connect(out);
+  [src,wh,ru].forEach(n=>{n.start(t);n.stop(t+L+.1)})}catch(e){}}
 function tone(f,d=.15,type='sine',v=.15,w=0){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -944,9 +954,9 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
     const J=[[0,0,'#141414'],[1,-1,'#FFFFFF'],[1,1,'#FFFFFF'],[2,-2,'#00843D'],[2,2,'#00843D'],[3,-3,'#D8102A'],[3,3,'#D8102A']];
     /* الطيارتين الحمر يلفّون حول التشكيل وهم ماشين معاه في نفس المسار، فدخانهم الأحمر يلتف على باقي الألوان */
     const RA=gap*3.4,RB=gap*5.2;
-    const zr=(j,u)=>j[2]==='#D8102A'?Math.cos(u*Math.PI*2*2.2+(j[1]>0?0:Math.PI)):0;
+    const zr=(j,u)=>j[2]==='#D8102A'?Math.cos(u*Math.PI*2*2.2)*(j[1]>0?1:-1):0;
     const base=(j,u)=>{const [cx,cy]=ctr(u),[hx,hy]=hd(u);let f=-j[0]*gap*1.25,p=j[1]*gap;
-      if(j[2]==='#D8102A'){const th=u*Math.PI*2*2.2+(j[1]>0?0:Math.PI);p=RA*Math.sin(th);f+=RB*(Math.cos(th)-1)}
+      if(j[2]==='#D8102A'){const th=u*Math.PI*2*2.2;p=(j[1]>0?1:-1)*RA*Math.sin(th);f+=RB*(Math.cos(th)-1)}
       return [cx+hx*f-hy*p,cy+hy*f+hx*p]};
     const pos=(j,u)=>{const [X,Y]=base(j,u),[X2,Y2]=base(j,Math.min(1,u+.002));let dx=X2-X,dy=Y2-Y,l=Math.hypot(dx,dy);if(l<1e-6){[dx,dy]=hd(u);l=1}return [X,Y,dx/l,dy/l]};
     const plane=(X,Y,ang,k=1)=>{const s=sz/2*k;x.save();x.translate(X,Y);x.rotate(ang);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=3;
