@@ -353,30 +353,14 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .zcap{margin-top:-28px;position:relative;text-align:center;display:grid;gap:2px;padding:0 6px 4px}
 .zcap b{font-family:var(--display);font-weight:400;font-size:clamp(28px,2.8vw,46px);color:#B8860B;line-height:1.15;text-shadow:0 2px 0 #fff,0 6px 18px rgba(184,134,11,.35)}
 .zcap small{color:#3b3730;font-size:clamp(11px,.95vw,15px);font-weight:800;line-height:1.5}
-/* الشيخ زايد على الخيل: هالة ذهبية، حلقة بألوان العلم، أرض رملية */
-.zimg{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important;
-  background:
-   radial-gradient(ellipse 60% 46% at 52% 42%,rgba(255,236,190,.95) 0,rgba(255,224,160,.55) 38%,rgba(255,255,255,0) 72%);
-  isolation:isolate}
-.zimg::before{inset:auto!important;left:4%;right:4%;top:6%;bottom:16%;background:
-   repeating-conic-gradient(from 0deg at 52% 48%,rgba(212,168,67,.20) 0 5deg,transparent 5deg 14deg)!important;
-  -webkit-mask-image:radial-gradient(circle at 52% 48%,#000 0,#000 30%,transparent 68%);mask-image:radial-gradient(circle at 52% 48%,#000 0,#000 30%,transparent 68%);
-  animation:zrays 60s linear infinite!important;z-index:-1}
-@keyframes zrays{to{transform:rotate(360deg)}}
-/* حلقة بألوان العلم خلف الفارس */
-.zimg::after{content:'';position:absolute;left:50%;top:60%;width:80%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:-1;
-  background:conic-gradient(from var(--rca),#00843D,#ffffff,#1a1a1a,#C8102E,#00843D) border-box;
-  -webkit-mask:radial-gradient(circle,transparent 66%,#000 67%,#000 69%,transparent 70%);mask:radial-gradient(circle,transparent 66%,#000 67%,#000 69%,transparent 70%);
-  opacity:.75;animation:rcspin 14s linear infinite}
-.zhorse{position:absolute;left:0;right:0;bottom:9%;height:90%;background:url('zayed_horse.png') center bottom/contain no-repeat;
-  filter:drop-shadow(0 14px 18px rgba(60,40,10,.28));animation:zbreath 7s ease-in-out infinite;transform-origin:50% 100%;
-  -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 82%,transparent 100%)}
-@keyframes zbreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.012)}}
-/* أرض رملية ناعمة تحت الخيل */
-.zsand{position:absolute;left:-4%;right:-4%;bottom:2%;height:20%;z-index:-1;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 40%,transparent 100%);
-  background:radial-gradient(ellipse 38% 16% at 50% 40%,rgba(120,80,20,.22),transparent 70%),
-   radial-gradient(ellipse 70% 60% at 50% 55%,#e6c98d 0,#f0dbad 45%,rgba(246,232,200,0) 100%)}
-.zcap{margin-top:-6px!important}
+/* صورة الشيخ زايد كاملة في إطار ذهبي يلف ببطء */
+.zimg{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important;display:grid;place-items:center;
+  background:radial-gradient(ellipse 62% 50% at 50% 50%,rgba(255,228,170,.75) 0,rgba(255,224,160,.3) 45%,rgba(255,255,255,0) 75%)}
+.zimg::before{content:none!important}
+.zfull{position:absolute;top:0;bottom:6px;left:50%;translate:-50% 0;aspect-ratio:875/1563;max-width:100%;border-radius:20px;border:4px solid transparent;
+  background:url('zayed_full.jpg') center/cover no-repeat padding-box,conic-gradient(from var(--rca),#f3d98a,#b8860b,#fff3c4,#c8a040,#8a6508,#f3d98a) border-box;
+  animation:rcspin 12s linear infinite;box-shadow:0 14px 30px rgba(90,60,10,.28),0 2px 0 rgba(255,255,255,.8) inset}
+.zcap{margin-top:4px!important}
 .zcap b{background:linear-gradient(180deg,#e7c35a,#a87410 70%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 6px 12px rgba(184,134,11,.3))}
 .zcap b::after{content:'';display:block;height:2px;width:60%;margin:4px auto 0;background:linear-gradient(90deg,transparent,#c8a040,transparent)}
 @media (max-width:720px){.hubw{grid-template-columns:1fr}.hubw .hub{grid-template-columns:1fr 1fr}.zayed{order:-1;min-height:0;flex-direction:row}.zimg{min-height:150px;border-radius:17px 0 0 17px}.zcap{margin-top:0;align-content:center;width:45%}}
@@ -1144,7 +1128,7 @@ setup(){head('مسابقة عيد الاتحاد','تسجيل الفرق');showT
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
   stage.innerHTML=`<div class="hubw"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div>
-    <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"><div class="zsand"></div><div class="zhorse"></div></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside></div>`;
+    <aside class="zayed" aria-label="الشيخ زايد بن سلطان آل نهيان، طيّب الله ثراه"><div class="zimg"><div class="zfull"></div></div><div class="zcap"><b>باني الدار</b><small>الشيخ زايد بن سلطان آل نهيان<br>طيّب الله ثراه</small></div></aside></div>`;
   stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));jets()},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
