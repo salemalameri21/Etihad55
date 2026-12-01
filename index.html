@@ -917,7 +917,15 @@ let ALM=null;function alarmBeep(){if(!S.sound)return;try{ALM=ALM||new Audio('aud
 let ALMok=false;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
   if(!QEL){try{QEL=new Audio('audio/beep.mp3');QEL.muted=true;QEL.play().then(()=>{QEL.pause();QEL.muted=false}).catch(()=>{QEL.muted=false})}catch(e){}}
   if(ALMok)return;try{ALM=ALM||new Audio('audio/beep.mp3');ALM.muted=true;ALM.play().then(()=>{ALM.pause();ALM.currentTime=0;ALM.muted=false;ALMok=true}).catch(()=>{ALM.muted=false})}catch(e){}};
+/* النشيد الوطني موسيقى خلفية في الصفحة الافتتاحية بس، بصوت هادي، ويوقف أول ما تطلع منها */
+let BGM=null,BGG=null,BGT=null;
+function bgm(on){try{clearInterval(BGT);
+  if(on&&S.sound&&S.view==='intro'){if(!BGM){BGM=new Audio('audio/anthem.mp3');BGM.loop=true;BGM.preload='auto';
+      try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(BGM);BGG=AC.createGain();BGG.gain.value=.4;src.connect(BGG);BGG.connect(AC.destination)}catch(e){BGM.volume=.4}}
+    if(BGG)BGG.gain.value=.4;else BGM.volume=.4;if(BGM.paused)BGM.play().catch(()=>{});return}
+  if(!BGM||BGM.paused)return;let k=10;BGT=setInterval(()=>{k--;const v=.4*k/10;if(BGG)BGG.gain.value=v;else BGM.volume=Math.max(0,v);if(k<=0){clearInterval(BGT);BGM.pause();BGM.currentTime=0}},60)}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,true));
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==='intro')bgm(true)}));
 function timerStart(sec,el,onEnd){timerStop();T.left=sec;T.el=el;T.onEnd=onEnd;tDraw();timerRun()}
 function timerRun(){clearInterval(T.id);{const b=$('hPause');if(b)b.hidden=false}
   /* نافذة السؤال تغطي الشريط الفوقاني، فنحط زر إيقاف داخلها */
@@ -1385,7 +1393,7 @@ function go(v){
   const pv=S.view,m=S.rp&&S.rp[pv];
   if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -1400,7 +1408,7 @@ $('nHome').onclick=()=>{closeM();go(S.view==='hub'?'intro':(S.started?'hub':'set
 $('nTeams').onclick=()=>{closeM();go('setup')};
 $('nPhones').onclick=()=>{if(S.view==='xo'&&NET.xo&&NET.xo.q)return;closeM();phonesModal()};
 const soundLbl=()=>$('nSound').textContent='الصوت: '+(S.sound?'شغّال':'مطفي');
-$('nSound').onclick=()=>{S.sound=!S.sound;save();soundLbl();if(S.sound)sfx.ok();else hush()};
+$('nSound').onclick=()=>{S.sound=!S.sound;save();soundLbl();if(S.sound)sfx.ok();else hush();bgm(S.sound)};
 $('nFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 /* الآيباد: ننزّل الشعار تحت زر ✕ اللي يحطه سفاري في ملء الشاشة */
 const fsFix=()=>document.body.classList.toggle('fs-touch',!!(document.fullscreenElement||document.webkitFullscreenElement)&&navigator.maxTouchPoints>0&&innerWidth>720);
