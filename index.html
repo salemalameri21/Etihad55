@@ -803,12 +803,14 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
     const J=[...['#00732F','#FFFFFF','#141414'].map((col,k)=>({dir:1,col,k})),...['#EF3340','#EF3340','#EF3340'].map((col,k)=>({dir:-1,col,k}))];
     const pos=(j,u)=>{const X=j.dir>0?-sz*2+(W+sz*4)*u:W+sz*2-(W+sz*4)*u;const Y=H*(.16+j.k*.075)+Math.sin(u*Math.PI*2+(j.dir>0?0:Math.PI))*H*.035;return [X,Y]};
     const f=now=>{if(S.view!=='hub'||!c.isConnected)return;const t=now-t0,u=t/dur;x.clearRect(0,0,W,H);
+      /* ما نرسم فوق صورة الشيخ زايد، طيّب الله ثراه */
+      x.save();const zd=stage.querySelector('.zayed');if(zd){const cr=c.getBoundingClientRect(),zr=zd.getBoundingClientRect();x.beginPath();x.rect(0,0,W,H);x.rect(zr.left-cr.left-6,zr.top-cr.top-6,zr.width+12,zr.height+12);x.clip('evenodd')}
       if(u<1)J.forEach(j=>{const [X,Y]=pos(j,u);for(let n=0;n<2;n++)PT.push({x:X-j.dir*sz*.6+(Math.random()-.5)*6,y:Y+(Math.random()-.5)*6,vx:(Math.random()-.5)*.35-j.dir*.15,vy:.15+Math.random()*.35,r:1.5+Math.random()*2.5,a:.5,col:j.col})});
       for(let i=PT.length-1;i>=0;i--){const q=PT[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.012;q.r+=.03;q.a-=.0042;if(q.a<=0||q.y>H+20){PT.splice(i,1);continue}
         x.globalAlpha=q.a;x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();if(q.col==='#FFFFFF'){x.globalAlpha=q.a*.35;x.strokeStyle='#bbb';x.lineWidth=1;x.stroke()}}
       x.globalAlpha=1;
       if(u<1)J.forEach(j=>{const [X,Y]=pos(j,u),[X2,Y2]=pos(j,Math.min(1,u+.005));const ang=Math.atan2(Y2-Y,X2-X);x.save();x.translate(X,Y);x.rotate(ang+Math.PI/4);x.font=sz+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('✈️',0,0);x.restore()});
-      if(u<1||PT.length)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);JT=setTimeout(fly,9000)}};
+      x.restore();if(u<1||PT.length)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);JT=setTimeout(fly,9000)}};
     requestAnimationFrame(f)};
   JT=setTimeout(fly,1200)}
 function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
