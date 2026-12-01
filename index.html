@@ -317,6 +317,7 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .pod{flex:1;display:grid;gap:6px;text-align:center;max-width:260px}
 .pod .ic{font-size:clamp(34px,5vw,70px)}
 .pod .nm{font-weight:800}
+.pod.tie .ic{font-size:clamp(26px,3.6vw,52px)}.pod.tie .nm{font-size:.92em;line-height:1.35}
 .pod .blk{background:var(--c);color:#fff;border-radius:12px 12px 0 0;font-family:var(--display);display:grid;place-items:center;font-size:clamp(26px,3.4vw,54px);padding:8px}
 .pod.p1 .blk{height:clamp(130px,26vh,260px)}.pod.p2 .blk{height:clamp(90px,18vh,180px)}.pod.p3 .blk{height:clamp(60px,12vh,120px)}
 .rest{display:grid;gap:6px;width:100%;max-width:520px}
@@ -755,6 +756,19 @@ function head(t,sub=''){$('hTitle').textContent=t;$('hSub').textContent=sub}
 
 /* ============ الصوت ============ */
 let AC;
+/* صوت هدير الطيارات الحربية وهي تعبر الشاشة: يعلى وينزل مع مرورها */
+let JNB=null;
+function jetSound(ms,dir){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')return;
+  const t=AC.currentTime,L=ms/1000;
+  if(!JNB){JNB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=JNB.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5+(Math.random()*2-1)*.35}}
+  const src=AC.createBufferSource();src.buffer=JNB;src.loop=true;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(2600,t+L*.48);lp.frequency.linearRampToValueAtTime(380,t+L);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+L*.45);g.gain.exponentialRampToValueAtTime(.18,t+L*.6);g.gain.exponentialRampToValueAtTime(.0001,t+L);
+  const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(95,t+L*.45);o.frequency.linearRampToValueAtTime(48,t+L);
+  const ol=AC.createBiquadFilter();ol.type='lowpass';ol.frequency.value=220;const og=AC.createGain();og.gain.value=.35;
+  let out=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.setValueAtTime(-.9*dir,t);p.pan.linearRampToValueAtTime(.9*dir,t+L);g.connect(p);out=p}
+  src.connect(lp);lp.connect(g);o.connect(ol);ol.connect(og);og.connect(g);out.connect(AC.destination);
+  src.start(t);o.start(t);src.stop(t+L+.1);o.stop(t+L+.1)}catch(e){}}
 function tone(f,d=.15,type='sine',v=.15,w=0){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -840,7 +854,7 @@ function jets(){clearTimeout(JT);if(matchMedia('(prefers-reduced-motion:reduce)'
   const fly=()=>{if(S.view!=='intro'||!c.isConnected)return;const W=c.width=stage.clientWidth,H=c.height=stage.clientHeight;c.style.height=H+'px';
     const x=c.getContext('2d'),R=Math.min(W,H),sz=Math.max(30,R*.072),gap=sz*.8,dur0=6200,t0=performance.now(),PT=[],m=sz*6,m2=m+gap*16,dur=dur0*(W+m+m2)/(W+2*m);
     /* مرة من تحت اليمين لفوق اليسار، ومرة العكس */
-    const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m2,H*.06-gap*4]]:[[W+m,H*.72],[W*.5,H*.42],[-m2,H*.06-gap*4]];
+    const jd=JN%2?1:-1;jetSound(dur,jd);const P=(JN++%2)?[[-m,H*.72],[W*.5,H*.42],[W+m2,H*.06-gap*4]]:[[W+m,H*.72],[W*.5,H*.42],[-m2,H*.06-gap*4]];
     const ctr=u=>{const v=1-u;return [v*v*P[0][0]+2*v*u*P[1][0]+u*u*P[2][0],v*v*P[0][1]+2*v*u*P[1][1]+u*u*P[2][1]]};
     const hd=u=>{const v=1-u,dx=2*v*(P[1][0]-P[0][0])+2*u*(P[2][0]-P[1][0]),dy=2*v*(P[1][1]-P[0][1])+2*u*(P[2][1]-P[1][1]),l=Math.hypot(dx,dy);return [dx/l,dy/l]};
     /* رأس سهم: الأحمر على الأطراف، والأبيض بين الأخضر والأسود عشان يبين */
@@ -1348,10 +1362,12 @@ final(){head('التحدي الأخير','سؤال للحريم وسؤال لل�
   NET.onFinalAns=(c,qi,i)=>{if(!mine()||qi!==F.qi||!c.fside)return;answer(c.fside,i)};
   lobby();sync()},
 podium(){head('التتويج','الترتيب النهائي');showTurn(false);
-  const r=[...S.teams].sort((a,b)=>b.score-a.score),top=r.slice(0,3),ord=[1,0,2].filter(i=>top[i]);
-  stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4.4vw,72px)">مبروك لـ${esc(r[0].name)}</h2>
-   <div class="podium">${ord.map(i=>`<div class="pod p${i+1}" style="--c:${top[i].color}"><div class="ic">${ic(top[i])}</div><div class="nm">${esc(top[i].name)}</div><div class="blk">${top[i].score}</div></div>`).join('')}</div>
-   <div class="rest">${r.slice(3).map((t,i)=>`<div><span>${i+4}. ${ic(t)} ${esc(t.name)}</span><span>${t.score}</span></div>`).join('')}</div>
+  /* الفرق المتعادلة في النقاط تقف على نفس المنصة */
+  const r=[...S.teams].sort((a,b)=>b.score-a.score),G=[];r.forEach(t=>{const g=G[G.length-1];if(g&&g[0].score===t.score)g.push(t);else G.push([t])});
+  const top=G.slice(0,3),ord=[1,0,2].filter(i=>top[i]),rest=G.slice(3);
+  stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4.4vw,72px)">مبروك للفايزين</h2>
+   <div class="podium">${ord.map(i=>{const g=top[i];return `<div class="pod p${i+1} ${g.length>1?'tie':''}" style="--c:${g[0].color}"><div class="ic">${g.map(t=>ic(t)).join('')}</div><div class="nm">${g.map(t=>esc(t.name)).join('<br>')}</div><div class="blk">${g[0].score}</div></div>`}).join('')}</div>
+   <div class="rest">${rest.map((g,k)=>g.map(t=>`<div><span>${k+4}. ${ic(t)} ${esc(t.name)}</span><span>${t.score}</span></div>`).join('')).join('')}</div>
    <p class="lead">كل عام والإمارات وأهلها بخير.</p></div>`;sfx.win();confetti()}
 };
 const AUD={kids:'k',riddles:'r',proverbs:'p'};
