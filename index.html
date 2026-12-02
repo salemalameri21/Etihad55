@@ -317,6 +317,7 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .pod{flex:1;display:grid;gap:6px;text-align:center;max-width:260px}
 .pod .ic{font-size:clamp(34px,5vw,70px)}
 .pod .nm{font-weight:800}
+.rwprev{margin-top:8px;background:#FFF4D6;color:#8a5a00;border:2px solid #D9A21B;border-radius:14px;padding:8px 18px;font-weight:900;font-size:clamp(16px,1.7vw,24px)}
 #cubt{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(255,250,238,.97),rgba(246,238,220,.97));animation:cbin .4s ease-out}
 @keyframes cbin{from{opacity:0;transform:scale(1.04)}}
 .cbt{text-align:center;display:grid;gap:clamp(6px,1.4vh,14px);justify-items:center;padding:20px}
@@ -902,14 +903,14 @@ function tieBreak(ids,cb){S.used.tie=S.used.tie||[];if(S.used.tie.length>=TIEQ.l
   $('tbn').onclick=()=>{closeM();tieBreak(ids,cb)}}
 /* الفرق المتعادلة على فوز الجولة (من اللي ما أخذوا جائزة قبل) */
 function roundTie(m){const d=S.teams.map(t=>({t,p:m[t.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
-  const g=S.gifts||[];let pool=d.filter(x=>!g.includes(x.t.id));if(!pool.length)pool=d;const tied=pool.filter(x=>x.p===pool[0].p);
-  return tied.length>1?{ids:tied.map(x=>x.t.id),p:pool[0].p,top:d[0]}:null}
+  const tied=d.filter(x=>x.p===d[0].p);
+  return tied.length>1?{ids:tied.map(x=>x.t.id),p:d[0].p}:null}
 function roundWinner(m){const d=S.teams.map(t=>({t,p:m[t.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
-  const g=S.gifts=S.gifts||[];const pick=d.find(x=>!g.includes(x.t.id))||d[0];return {t:pick.t,p:pick.p,top:d[0].t.id!==pick.t.id?d[0].t:null}}
+  return {t:d[0].t,p:d[0].p}}
 function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===rs.v)||{}).n||'';
   let o=$('rwin');if(!o){o=document.createElement('div');o.id='rwin';document.body.appendChild(o)}
   o.innerHTML=`<div class="rwt" id="rwt">مين فايز في ${esc(rn)}؟</div><div class="rwc" id="rwc">${T.map(t=>`<div class="rwi" data-w="${t.id}" style="--c:${t.color}"><span class="rwa">${ic(t)}</span><b>${esc(t.name)}</b></div>`).join('')}</div>
-   <div class="rwf" id="rwf" hidden><div class="rwcup">🏆</div><div class="rwl">الفايز في ${esc(rn)}</div><div class="rwn" style="--c:${w.t.color}"><span class="rwa">${ic(w.t)}</span>${esc(w.t.name)}</div><div class="rwg">🎁 مبروك! هديتكم جاهزة · +${w.p} نقطة في الجولة</div><button class="btn primary xl" id="rwok">تم</button></div>`;
+   <div class="rwf" id="rwf" hidden><div class="rwcup">🏆</div><div class="rwl">الفايز في ${esc(rn)}</div><div class="rwn" style="--c:${w.t.color}"><span class="rwa">${ic(w.t)}</span>${esc(w.t.name)}</div><div class="rwg">🎁 مبروك! · +${w.p} نقطة في الجولة</div>${(S.gifts||[]).includes(w.t.id)?'<div class="rwprev">⚠️ ملاحظة: هالعائلة فازت بجائزة جولة قبل</div>':''}<button class="btn primary xl" id="rwok">تم</button></div>`;
   NET.win={t:Date.now(),id:w.t.id,name:w.t.name,icon:w.t.icon,round:rn,p:w.p};
   o.hidden=false;o.classList.remove('done');const els=[...o.querySelectorAll('.rwi')],R=()=>Math.min(innerWidth*.32,innerHeight*.29);
   const pos=(i,rot)=>{const a=(i*360/n+rot)*Math.PI/180,r=R();return [r*Math.sin(a),-r*Math.cos(a)]};
@@ -1507,7 +1508,7 @@ function go(v){
   /* نقاط كل جولة تنحسب بروحها. لوحة التحدي ما يطلع فايزها إلا لما تخلص الأسئلة كلها */
   /* جولة الأشبال ما يطلع فايزها إلا بعد ما ينلعب جزئينها */
   const pv=RK(S.view),m=S.rp&&S.rp[pv];
-  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())&&!(pv==='xo'&&S.xoC&&S.xoC.on&&S.xoC.pairs.some(p=>p[2]==null))){delete S.rp[pv];save();const tie=roundTie(m);if(tie){go2(v);return tieBreak(tie.ids,id=>revealWinner({t:team(id),p:tie.p,top:tie.top.t.id!==id&&tie.top.p>tie.p?tie.top.t:null},{v:pv}))}const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
+  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())&&!(pv==='xo'&&S.xoC&&S.xoC.on&&S.xoC.pairs.some(p=>p[2]==null))){delete S.rp[pv];save();const tie=roundTie(m);if(tie){go2(v);return tieBreak(tie.ids,id=>revealWinner({t:team(id),p:tie.p},{v:pv}))}const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
 function go2(v){timerStop();{clearInterval(CBT);CBT=null;const ct=document.getElementById('cubt');if(ct)ct.remove()}NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
