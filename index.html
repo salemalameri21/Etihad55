@@ -317,6 +317,11 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .pod{flex:1;display:grid;gap:6px;text-align:center;max-width:260px}
 .pod .ic{font-size:clamp(34px,5vw,70px)}
 .pod .nm{font-weight:800}
+.cubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,28px);width:min(900px,100%)}
+.cub{font:inherit;text-align:center;border:3px solid #00732F;background:#fff;border-radius:22px;padding:clamp(16px,3vh,34px) 16px;display:grid;gap:8px;justify-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.cub h3{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,42px)}.cub p{margin:0;font-weight:700;color:#5b564e;font-size:clamp(14px,1.4vw,19px)}
+.cub .cpt{background:#00732F;color:#fff;border-radius:999px;padding:4px 16px;font-weight:800;font-size:clamp(13px,1.2vw,17px)}
+.cub .cpr{font-weight:900;color:#D8102A;font-size:clamp(15px,1.5vw,21px)}.cub.done{border-color:#bdb6aa;opacity:.75}.cub.done .cpr{color:#00732F}
 .pod.tie .ic{font-size:clamp(24px,3vw,46px);line-height:1.1}.pod.tie .nm{font-size:.85em;line-height:1.3}
 .pod .blk{background:var(--c);color:#fff;border-radius:12px 12px 0 0;font-family:var(--display);display:grid;place-items:center;font-size:clamp(26px,3.4vw,54px);padding:8px}
 .pod.p1 .blk{height:clamp(130px,26vh,260px)}.pod.p2 .blk{height:clamp(90px,18vh,180px)}.pod.p3 .blk{height:clamp(60px,12vh,120px)}
@@ -546,7 +551,7 @@ const DECK={
   ['إيد وحدة ما ...','تصفّق'],
   ['الطول طول نخلة والعقل عقل ...','صخلة'],
   ['البعيد عن العين بعيد عن ...','القلب']]},
- emoji:{title:'خمّن من الرموز',tag:'رموز',pts:100,time:30,big:true,kid:true,items:[
+ emoji:{title:'جولة الأشبال: خمّن من الرموز',tag:'رموز',pts:100,time:30,big:true,kid:true,items:[
   ['🏙️📏☁️','برج خليفة',['برج خليفة','برج العرب','برواز دبي']],
   ['🕌🤍','جامع الشيخ زايد الكبير',['جامع الشيخ زايد الكبير','قصر الحصن','اللوفر أبوظبي']],
   ['🌴🏝️','نخلة جميرا',['نخلة جميرا','جزيرة ياس','القرية العالمية']],
@@ -557,7 +562,7 @@ const DECK={
   ['🖼️🏙️','برواز دبي',['برواز دبي','متحف المستقبل','برج خليفة']],
   ['⛵🦪','الغوص على اللؤلؤ',['الغوص على اللؤلؤ','صيد السمك','سباق القوارب']],
   ['🏜️🚙','التطعيس في البر',['التطعيس في البر','سباق الهجن','السباحة في البحر']]]},
- kids:{title:'جولة الصغار',tag:'للصغار',pts:100,time:20,kid:true,items:[
+ kids:{title:'جولة الأشبال: أسئلة الصغار',tag:'للصغار',pts:100,time:20,kid:true,items:[
   ['شو لون الشريط الواقف في علم الإمارات؟','الأحمر',['الأحمر','الأخضر','الأسود']],
   ['كم إمارة عندنا؟','سبع',['خمس','سبع','تسع']],
   ['من هو اللي نسمّيه الوالد المؤسس؟','الشيخ زايد',['الشيخ زايد','الشيخ راشد','الشيخ خليفة']],
@@ -717,12 +722,11 @@ const ART={kids:`<svg class="art" viewBox="50 40 114 112" aria-hidden="true"><pa
 const ROUNDS=[
  {v:'board',n:'لوحة التحدي',d:'ست فئات وثلاثين سؤال. كل فريق يختار الفئة وقيمة السؤال.',t:25},
  {v:'xo',n:'إكس-أو',d:'فريقين وجهاً لوجه. قولوا رقم الخانة من مكانكم.',t:15},
- {v:'kids',n:'جولة الصغار',d:'عشرة أسئلة سهلة بخيارات. يجاوبون الصغار بس.',t:10},
+ {v:'cubs',n:'جولة الأشبال',d:'للصغار، وفيها جزئين: 13 سؤال بخيارات، وبعدها 10 ألغاز بالرموز. فايز واحد للجولة كاملة.',t:20},
  {v:'riddles',n:'ألغاز',d:'عشرة ألغاز. الأرقام الخضراء للصغار والباقي للكل.',t:10},
  {v:'wheel',n:'عجلة التحديات',d:'تمثيل وإنشاد وتحديات للصغار والكبار.',t:20},
  {v:'proverbs',n:'كمّل المثل',d:'أمثال أهلنا. نبدأ المثل وانتوا تكمّلونه.',t:10},
  {v:'memory',n:'لعبة الذاكرة',d:'كل فريق يلعب لوحته بروحه. احفظوا البطاقات وطابقوها.',t:10},
- {v:'emoji',n:'خمّن من الرموز',d:'رموز توصف شي من الإمارات مع ثلاث خيارات. الصغار أول.',t:10},
  {v:'speed',n:'جولة السرعة',d:'ستين ثانية لكل فريق، وكل جواب صحيح بمية نقطة.',t:15},
  {v:'final',n:'التحدي الأخير',d:'الرجال ضد الحريم. الكل يجاوب من تلفونه، والنسبة الأعلى تفوز.',t:15},
  {v:'podium',n:'التتويج',d:'إعلان الفريق الفايز.',t:5,final:1}
@@ -907,7 +911,10 @@ function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 function renderScores(){setTimeout(()=>NET.send(),0);const max=Math.max(0,...S.teams.map(t=>t.score));
   $('scores').innerHTML=S.teams.map(t=>`<div class="sc" data-sc="${t.id}" role="button" tabindex="0" title="اضغط لتعديل النقاط" style="--c:${t.color}">
    <span class="sci">${ic(t)}</span><span class="scn"><small>${tlabel(t)}</small>${t.name&&t.name!==tlabel(t)?`<span>${esc(t.name)}</span>`:""}</span><b class="scv" id="sv${t.id}">${t.score}</b></div>`).join('')}
-function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;if(ROUNDS.some(r=>r.v===S.view)&&S.view!=='podium'){S.rp=S.rp||{};const m=S.rp[S.view]=S.rp[S.view]||{};m[id]=(m[id]||0)+p}save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)();if(p>0)flyPts(id,p)}
+/* جولة الأشبال فيها جزئين (أسئلة الصغار وخمّن من الرموز)، ونقاطهم تنجمع كجولة وحدة */
+const RK=v=>(v==='kids'||v==='emoji')?'cubs':v;
+const cubsBoth=()=>Object.keys(S.used.kids||{}).length>0&&Object.keys(S.used.emoji||{}).length>0;
+function addScore(id,p,quiet){const t=team(id);if(!t)return;t.score+=p;const rk=RK(S.view);if(ROUNDS.some(r=>r.v===rk)&&rk!=='podium'){S.rp=S.rp||{};const m=S.rp[rk]=S.rp[rk]||{};m[id]=(m[id]||0)+p}save();renderScores();const el=$('sv'+id);if(el)el.classList.add('bump');if(!quiet)(p>0?sfx.ok:sfx.bad)();if(p>0)flyPts(id,p)}
 /* النقاط تطير من نص الشاشة لحساب الفريق تحت */
 function flyPts(id,p){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const card=document.querySelector(`[data-sc="${id}"]`);if(!card)return;
   const t=team(id),r=card.getBoundingClientRect(),f=document.createElement('div');f.className='flypts';f.style.setProperty('--c',t?t.color:'#D9A21B');f.textContent='+'+p;document.body.appendChild(f);
@@ -979,7 +986,7 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
   send(){if(!this.on)return;const st=this.state();this.conns.forEach(c=>{try{c.send(Object.assign({},st,{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}})},
   sendTo(c){try{c.send(Object.assign(this.state(),{you:c.team,me:this.uid(c),yside:c.fside||null},c.isHost?{hq:this.hq}:{}))}catch(e){}},
   /* وضع المشاهد: معلومات تنعرض للضيوف بس */
-  watchInfo(){if(![...this.conns].some(c=>c.isWatch))return null;const r=ROUNDS.find(x=>x.v===S.view),qa=$('qa'),open=modal.classList.contains('on');
+  watchInfo(){if(![...this.conns].some(c=>c.isWatch))return null;const r=ROUNDS.find(x=>x.v===RK(S.view)),qa=$('qa'),open=modal.classList.contains('on');
     const tt=S.teams[S.turn];return {round:r?r.n:(S.view==='hub'?'شاشة الجولات':''),turn:$('hTurn')&&!$('hTurn').hidden&&tt?tt.id:null,
       q:this.hq&&open?{tag:this.hq.tag,q:this.hq.q,a:qa&&!qa.hidden?this.hq.a:null}:null,win:this.win&&Date.now()-this.win.t<15000?this.win:null,aud:this.aud&&Date.now()-this.aud.k<20000?this.aud:null}},
   count(id){let n=0;this.conns.forEach(c=>{if(c.team===id)n++});return n},
@@ -1117,7 +1124,7 @@ intro(){head('مسابقة عيد الاتحاد','');showTurn(false);const fam=
   $('wgo').onclick=()=>go(S.started?'hub':'setup');jets()},
 hub(){head('مسابقة عيد الاتحاد',S.family.trim()?'عائلة '+S.family.trim():'اختر الجولة');showTurn(false);
   const left=30-Object.keys(S.used.board||{}).length;
-  stage.innerHTML=`<div class="hubw solo"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='kids'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div></div>`;
+  stage.innerHTML=`<div class="hubw solo"><div class="hub">${ROUNDS.map((r,i)=>`<button class="rc ${r.final?'final':''}" data-v="${r.v}"><span class="meta">${r.final?'':ART[r.v==='cubs'?'kids':'fam']}<span class="min">${r.t} دقيقة</span></span><span class="no">${r.final?'🏆':i+1}</span><h3>${r.n}</h3><p>${r.d}${r.v==='board'&&left<30?` باقي ${left} سؤال.`:''}</p></button>`).join('')}</div></div>`;
   stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));const jc=$('jets');if(jc)jc.remove()},
 
 board(){head('لوحة التحدي','صاحب الدور يختار ويجاوب أول، وإذا غلط تنفتح للباقين');showTurn();
@@ -1397,15 +1404,22 @@ const AUD={kids:'k',riddles:'r',proverbs:'p'};
   stage.innerHTML=`<div class="center"><div class="tiles">${d.items.map((_,i)=>`<button class="cell ${isKid(i)?'kidc':''} ${u[i]?'used':''}" data-i="${i}">${i+1}</button>`).join('')}</div><p class="lead">اختاروا رقم وافتحوا السؤال.${d.kids?' الأرقام الخضراء للصغار.':''}</p></div>`;
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=d.items[i];
     ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:k==='emoji'?'audio/emoji.mp3':AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
+/* صفحة جولة الأشبال: جزئين، كل جزء يفتح جولته */
+V.cubs=()=>{head('جولة الأشبال','للصغار · جزئين وفايز واحد للجولة كاملة');showTurn(false);
+  const P=[['kids','الجزء الأول','أسئلة الصغار','أسئلة سهلة بثلاث خيارات'],['emoji','الجزء الثاني','خمّن من الرموز','رموز توصف شي من الإمارات']];
+  stage.innerHTML=`<div class="center"><div class="cubs">${P.map(([k,a,b,c])=>{const n=DECK[k].items.length,d=Object.keys(S.used[k]||{}).length;return `<button class="cub ${d>=n?'done':''}" data-k="${k}"><span class="cpt">${a}</span><h3>${b}</h3><p>${c}</p><span class="cpr">${d>=n?'✓ خلصت':d?`${d} من ${n}`:`${n} سؤال`}</span></button>`}).join('')}</div>
+   <p class="lead">${cubsBoth()?'لما تخلصون ارجعوا للجولات ويطلع الفايز.':'نقاط الجزئين تنجمع، والفايز يطلع بعد ما يخلص الجزء الثاني.'}</p></div>`;
+  stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k))};
 let spDone=[];
 
 function go(v){
   /* فايز الجولة: نحفظ النقاط أول ما تبدأ الجولة، ولما نرجع للجولات نطلع الفايز */
   /* نقاط كل جولة تنحسب بروحها. لوحة التحدي ما يطلع فايزها إلا لما تخلص الأسئلة كلها */
-  const pv=S.view,m=S.rp&&S.rp[pv];
-  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
+  /* جولة الأشبال ما يطلع فايزها إلا بعد ما ينلعب جزئينها */
+  const pv=RK(S.view),m=S.rp&&S.rp[pv];
+  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go('hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
+function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
