@@ -318,6 +318,15 @@ i>img.av,.sci>img.av{width:100%;height:100%}
 .pod{flex:1;display:grid;gap:6px;text-align:center;max-width:260px}
 .pod .ic{font-size:clamp(34px,5vw,70px)}
 .pod .nm{font-weight:800}
+#cubt{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(255,250,238,.97),rgba(246,238,220,.97));animation:cbin .4s ease-out}
+@keyframes cbin{from{opacity:0;transform:scale(1.04)}}
+.cbt{text-align:center;display:grid;gap:clamp(6px,1.4vh,14px);justify-items:center;padding:20px}
+.cbt h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(34px,4.6vw,70px);line-height:1.2;color:#141414}
+.cbt h2.nx{color:#00732F;font-size:clamp(40px,5.6vw,84px)}
+.cbk{background:#00732F;color:#fff;border-radius:999px;padding:6px 26px;font-weight:900;font-size:clamp(20px,2.2vw,32px)}
+.cba{font-size:clamp(34px,4vw,56px);color:#D8102A;animation:cbb 1s ease-in-out infinite}@keyframes cbb{50%{transform:translateY(8px)}}
+.cbn{font-weight:800;color:#5b564e;font-size:clamp(18px,2vw,28px)}.cbs{font-weight:900;color:#D8102A;font-size:clamp(22px,2.4vw,34px)}
+#cbgo{margin-top:10px}
 .cubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,28px);width:min(900px,100%)}
 .cub{font:inherit;text-align:center;border:3px solid #00732F;background:#fff;border-radius:22px;padding:clamp(16px,3vh,34px) 16px;display:grid;gap:8px;justify-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.1)}
 .cub h3{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,42px)}.cub p{margin:0;font-weight:700;color:#5b564e;font-size:clamp(14px,1.4vw,19px)}
@@ -634,7 +643,7 @@ const DECK={
   ['إيد وحدة ما ...','تصفّق'],
   ['الطول طول نخلة والعقل عقل ...','صخلة'],
   ['البعيد عن العين بعيد عن ...','القلب']]},
- emoji:{title:'جولة الأشبال: خمّن من الرموز',tag:'رموز',pts:100,time:30,big:true,kid:true,items:[
+ emoji:{title:'الجزء الثاني: خمّن من الرموز',cub:1,tag:'رموز',pts:100,time:30,big:true,kid:true,items:[
   ['🏙️📏☁️','برج خليفة',['برج خليفة','برج العرب','برواز دبي']],
   ['🕌🤍','جامع الشيخ زايد الكبير',['جامع الشيخ زايد الكبير','قصر الحصن','اللوفر أبوظبي']],
   ['🌴🏝️','نخلة جميرا',['نخلة جميرا','جزيرة ياس','القرية العالمية']],
@@ -645,7 +654,7 @@ const DECK={
   ['🖼️🏙️','برواز دبي',['برواز دبي','متحف المستقبل','برج خليفة']],
   ['⛵🦪','الغوص على اللؤلؤ',['الغوص على اللؤلؤ','صيد السمك','سباق القوارب']],
   ['🏜️🚙','التطعيس في البر',['التطعيس في البر','سباق الهجن','السباحة في البحر']]]},
- kids:{title:'جولة الأشبال: أسئلة الصغار',tag:'للصغار',pts:100,time:20,kid:true,items:[
+ kids:{title:'الجزء الأول: أسئلة الصغار',cub:1,tag:'للصغار',pts:100,time:20,kid:true,items:[
   ['شو لون الشريط الواقف في علم الإمارات؟','الأحمر',['الأحمر','الأخضر','الأسود']],
   ['كم إمارة عندنا؟','سبع',['خمس','سبع','تسع']],
   ['من هو اللي نسمّيه الوالد المؤسس؟','الشيخ زايد',['الشيخ زايد','الشيخ راشد','الشيخ خليفة']],
@@ -1483,16 +1492,27 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
 const AUD={kids:'k',riddles:'r',proverbs:'p'};
 ['riddles','proverbs','emoji','kids'].forEach(k=>{V[k]=()=>{const d=DECK[k],u=S.used[k]=S.used[k]||{};
   const isKid=i=>!!d.kid||(d.kids||[]).includes(i);
-  head(d.title,(d.kid?'الصغار يجاوبون أول':'أول من يرفع إيده يجاوب')+' · كل سؤال بـ'+d.pts+' نقطة');showTurn(false);
+  head(d.title,(d.cub?'جولة الأشبال · ':'')+(d.kid?'الصغار يجاوبون أول':'أول من يرفع إيده يجاوب')+' · كل سؤال بـ'+d.pts+' نقطة');showTurn(false);
   stage.innerHTML=`<div class="center"><div class="tiles">${d.items.map((_,i)=>`<button class="cell ${isKid(i)?'kidc':''} ${u[i]?'used':''}" data-i="${i}">${i+1}</button>`).join('')}</div><p class="lead">اختاروا رقم وافتحوا السؤال.${d.kids?' الأرقام الخضراء للصغار.':''}</p></div>`;
   stage.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=d.items[i];
-    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:k==='emoji'?'audio/emoji.mp3':AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used')},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
+    ask({tag:d.tag+' '+(i+1),q:it[0],a:it[1],pts:d.pts,time:d.time,big:d.big,opts:it[2],kid:isKid(i),audio:k==='emoji'?'audio/emoji.mp3':AUD[k]?'audio/'+AUD[k]+(i+1)+'.mp3':null,onDone(){u[i]=1;save();b.classList.add('used');if(d.cub)cubsNext(k)},onSkip(){u[i]=1;save();b.classList.add('used')}})})}});
 /* صفحة جولة الأشبال: جزئين، كل جزء يفتح جولته */
 V.cubs=()=>{head('جولة الأشبال','للصغار · جزئين وفايز واحد للجولة كاملة');showTurn(false);
   const P=[['kids','الجزء الأول','أسئلة الصغار','أسئلة سهلة بثلاث خيارات'],['emoji','الجزء الثاني','خمّن من الرموز','رموز توصف شي من الإمارات']];
   stage.innerHTML=`<div class="center"><div class="cubs">${P.map(([k,a,b,c])=>{const n=DECK[k].items.length,d=Object.keys(S.used[k]||{}).length;return `<button class="cub ${d>=n?'done':''}" data-k="${k}"><span class="cpt">${a}</span><h3>${b}</h3><p>${c}</p><span class="cpr">${d>=n?'✓ خلصت':d?`${d} من ${n}`:`${n} سؤال`}</span></button>`}).join('')}</div>
    <p class="lead">${cubsBoth()?'لما تخلصون ارجعوا للجولات ويطلع الفايز.':'نقاط الجزئين تنجمع، والفايز يطلع بعد ما يخلص الجزء الثاني.'}</p></div>`;
   stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k))};
+/* جولة الأشبال: لما يخلص جزء ينتقل لحاله للجزء الثاني بشاشة انتقال واضحة، ولما يخلص الجزئين يطلع الفايز */
+let CBT=null;
+function cubsNext(k){const full=x=>Object.keys(S.used[x]||{}).length>=DECK[x].items.length;if(!full(k))return;const o=k==='kids'?'emoji':'kids',both=full(o);
+  setTimeout(()=>{if(S.view!==k||modal.classList.contains('on'))return;
+    const c=document.createElement('div');c.id='cubt';
+    c.innerHTML=both?`<div class="cbt"><div class="cbk">✓ خلصت</div><h2>جولة الأشبال</h2><div class="cbn">بجزئينها</div><div class="cbs">نشوف مين الفايز…</div></div>`
+      :`<div class="cbt"><div class="cbk">✓ خلصنا</div><h2>${DECK[k].title}</h2><div class="cba">⬇</div><div class="cbn">ننتقل الحين إلى</div><h2 class="nx">${DECK[o].title}</h2><button class="btn xl good" id="cbgo">يلا نبدأ (<span id="cbc">6</span>)</button></div>`;
+    document.body.appendChild(c);sfx.win&&sfx.win();let n=both?3:6;
+    const nx=()=>{clearInterval(CBT);CBT=null;both?go('hub'):go(o)};
+    if(!both)$('cbgo').onclick=nx;
+    CBT=setInterval(()=>{n--;const e=$('cbc');if(e)e.textContent=n;if(n<=0)nx()},1000)},1400)}
 let spDone=[];
 
 function go(v){
@@ -1502,7 +1522,7 @@ function go(v){
   const pv=RK(S.view),m=S.rp&&S.rp[pv];
   if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
-function go2(v){timerStop();NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
+function go2(v){timerStop();{clearInterval(CBT);CBT=null;const ct=document.getElementById('cubt');if(ct)ct.remove()}NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
 /* ============ الزينة ============ */
 function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
