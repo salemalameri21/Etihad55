@@ -1057,21 +1057,27 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
   url(){return new URL('../play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;
     const wake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wake();
+    /* فحص كل 4 ثواني: إذا الآيباد مب متصل بالسيرفر نرجّعه */
+    setInterval(()=>{const p=this.peer;if(!this.on||!p)return;try{if(p.destroyed){if(this.status!=='wait'&&this.status!=='busy')this.open()}else if(p.disconnected){this.status='bad';netUI();p.reconnect()}}catch(e){}},4000);
+    /* لما تتسكر الصفحة أو تتحدث نفك الغرفة على طول عشان ترجع لنا بسرعة */
+    addEventListener('pagehide',()=>{try{this.peer&&this.peer.destroy()}catch(e){}});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;wake();const p=this.peer;
       try{if(!p||p.destroyed){this.open()}else if(p.disconnected){p.reconnect()}}catch(e){this.open()}});if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
   newRoom(){S.room=Math.random().toString(36).slice(2,7);save();this.room=S.room;this.conns.forEach(c=>{try{c.close()}catch(e){}});this.conns.clear();try{this.peer&&this.peer.destroy()}catch(e){}this.tries=0;this.open();netUI()},
   open(){const p=this.peer=new Peer('etihad55-'+this.room,{debug:0});this.status='wait';netUI();
-    p.on('open',()=>{if(p!==this.peer)return;this.tries=0;this.status='ok';netUI()});
+    p.on('open',()=>{if(p!==this.peer)return;this.tries=0;clearTimeout(this.healT);this.status='ok';netUI()});
     p.on('connection',c=>{c.team=null;
       c.on('open',()=>{this.conns.add(c);this.sendTo(c);netUI()});
       c.on('data',d=>this.msg(c,d));
       const drop=()=>{this.conns.delete(c);netUI()};c.on('close',drop);c.on('error',drop)});
-    p.on('disconnected',()=>{if(p!==this.peer)return;this.status='bad';netUI();setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},1500)});
+    /* إذا انقطع الآيباد عن السيرفر يحاول يرجع كل ثانيتين لين يرجع، والتلفونات المتصلة تظل شغالة */
+    p.on('disconnected',()=>{if(p!==this.peer)return;this.status='bad';netUI();this.heal(p)});
     p.on('error',e=>{if(p!==this.peer)return;
-      if(e.type==='unavailable-id'){this.tries++;try{p.destroy()}catch(x){}
-        if(this.tries<8){this.status='wait';netUI();setTimeout(()=>{if(p===this.peer)this.open()},3000)}
-        else{S.room=Math.random().toString(36).slice(2,7);save();this.room=S.room;this.tries=0;this.open()}}
-      else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.status='bad';netUI()}})},
+      /* الغرفة محجوزة من قبل (مثلاً بعد تحديث الصفحة): ننتظر لين تنفك ونرجع لنفس الغرفة، وما نغيّر رقمها أبداً */
+      if(e.type==='unavailable-id'){this.tries++;try{p.destroy()}catch(x){}this.status=this.tries>=5?'busy':'wait';netUI();setTimeout(()=>{if(p===this.peer)this.open()},3000)}
+      else if(['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){this.status='bad';netUI();this.heal(p)}})},
+  heal(p){clearTimeout(this.healT);this.healT=setTimeout(()=>{if(p!==this.peer||!this.on)return;
+      try{if(p.destroyed){this.open();return}if(p.disconnected){p.reconnect();this.heal(p)}}catch(e){this.heal(p)}},2000)},
   cur(){const b=this.buzz;return b?(b.queue.find(id=>!b.locked.includes(id))??null):null},
   state(){const b=this.buzz;return {type:'st',teams:S.teams.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon,score:t.score})),watch:this.watchInfo(),
     buzz:b?{armed:b.armed,queue:b.queue,locked:b.locked,cur:this.cur(),done:b.done||null,owner:b.owner??null}:null,xo:this.xo,xoC:this.xoC||null,final:this.final||null,mem:this.memF?this.memF():null}},
@@ -1105,7 +1111,7 @@ function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeou
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
   b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">📱 ${k}</span></span>`}).join('');
-  const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الفرق جاهزة ✓':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع…':'نجهّز الغرفة…'}
+  const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الفرق جاهزة ✓':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع… (التلفونات المتصلة شغالة)':NET.status==='busy'?'⚠️ اللعبة مفتوحة في صفحة ثانية بنفس الجهاز. سكّروا الصفحة الثانية وتنحل لحالها':'نجهّز الغرفة…'}
 function phonesModal(mode='teams'){if(!NET.on)return;
   /* باركود واحد كبير يتبدّل: الفرق، أو حكم المسابقة، أو المشاهدين */
   const M={teams:{u:NET.url(),t:'📱 صوّروا الباركود<br>واختاروا فريقكم',c:'var(--green)'},host:{u:NET.url()+'&host=1',t:'🧑‍⚖️ حكم المسابقة<br><small style="font-size:.5em;color:var(--mute)">لا تورّيه أحد، فيه الأجوبة</small>',c:'var(--ink)'},watch:{u:NET.url()+'&watch=1',t:'👀 مشاهدين<br><small style="font-size:.5em;color:var(--mute)">يتابعون المسابقة مباشرة</small>',c:'#1F6FB5'}}[mode];
@@ -1520,7 +1526,7 @@ function go(v){
   /* نقاط كل جولة تنحسب بروحها. لوحة التحدي ما يطلع فايزها إلا لما تخلص الأسئلة كلها */
   /* جولة الأشبال ما يطلع فايزها إلا بعد ما ينلعب جزئينها */
   const pv=RK(S.view),m=S.rp&&S.rp[pv];
-  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
+  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())&&!(pv==='xo'&&S.xoC&&S.xoC.on&&S.xoC.pairs.some(p=>p[2]==null))){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
 function go2(v){timerStop();{clearInterval(CBT);CBT=null;const ct=document.getElementById('cubt');if(ct)ct.remove()}NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
