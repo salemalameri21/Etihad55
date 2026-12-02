@@ -925,6 +925,36 @@ function hearts(){tone(659,.2,'sine',.15);tone(784,.2,'sine',.15,.15);tone(1047,
   (function f(t){x.clearRect(0,0,c.width,c.height);x.font='30px serif';P.forEach(p=>{p.y-=p.v;x.font=p.s+'px serif';x.fillText('❤️',p.x,p.y)});if(t-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 
 /* ===== فايز الجولة: حركة درامية ===== */
+/* سؤال الحسم: لما تتعادل فرق، ينسأل سؤال بخيارات للمتعادلين بس، بدون صوت، والمقدّم يقراه */
+const TIEQ=[
+ ['كم عدد أعضاء المجلس الوطني الاتحادي؟','40',['20','40','60']],
+ ['شو الطائر الوطني لدولة الإمارات؟','الصقر',['الصقر','الحبارى','النورس']],
+ ['كم يوم في السنة الكبيسة؟','366',['365','366','367']],
+ ['كم عدد أركان الإسلام؟','خمسة',['أربعة','خمسة','ستة']],
+ ['كم دقيقة في ثلاث ساعات؟','180',['120','180','240']],
+ ['شو أكبر قارة في العالم؟','آسيا',['أفريقيا','آسيا','أوروبا']],
+ ['كم عدد أيام شهر فبراير في السنة العادية؟','28',['28','29','30']],
+ ['شو أسرع حيوان بري في العالم؟','الفهد',['الأسد','الفهد','الغزال']],
+ ['كم عدد الصلوات المفروضة في اليوم؟','خمس',['ثلاث','خمس','سبع']],
+ ['شو الكوكب اللي نسميه الكوكب الأحمر؟','المريخ',['الزهرة','المريخ','المشتري']],
+ ['كم ضلع في المثلث؟','ثلاثة',['ثلاثة','أربعة','خمسة']],
+ ['في أي شهر هجري نصوم؟','رمضان',['شعبان','رمضان','شوال']]
+];
+function tieBreak(ids,cb){S.used.tie=S.used.tie||[];if(S.used.tie.length>=TIEQ.length)S.used.tie=[];
+  let i;do{i=Math.floor(Math.random()*TIEQ.length)}while(S.used.tie.includes(i));S.used.tie.push(i);save();
+  const q=TIEQ[i],o=[...q[2]].sort(()=>Math.random()-.5),T=ids.map(team).filter(Boolean);
+  openM(`<div class="qtop"><span class="tag">⚖️ سؤال الحسم</span><span>تعادل بين: ${T.map(t=>esc(t.name)).join(' و')}</span></div>
+   <div class="qtext">${q[0]}</div><div class="opts" id="qo">${o.map(x=>`<button class="btn" data-o="${x}">${x}</button>`).join('')}</div>
+   <div class="ans" id="qa" hidden>${q[1]}</div>
+   <div class="actions" id="qact"><span class="hint" style="width:100%">أول فريق يجاوب صح، اضغطوا اسمه:</span>${T.map(t=>`<button class="btn xl" data-tb="${t.id}" style="border-color:${t.color}"><i>${ic(t)}</i> ${esc(t.name)}</button>`).join('')}<button class="btn" id="tbn">ما حد جاوب، سؤال ثاني</button></div>`);
+  NET.hq={tag:'سؤال الحسم',q:q[0],a:q[1]};NET.send();
+  $('qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('qa').hidden=false;$('qo').querySelectorAll('button').forEach(x=>x.classList.add(x.dataset.o===q[1]?'yes':'no'))});
+  modal.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const id=+b.dataset.tb;closeM();bigOK();cb(id)});
+  $('tbn').onclick=()=>{closeM();tieBreak(ids,cb)}}
+/* الفرق المتعادلة على فوز الجولة (من اللي ما أخذوا جائزة قبل) */
+function roundTie(m){const d=S.teams.map(t=>({t,p:m[t.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
+  const g=S.gifts||[];let pool=d.filter(x=>!g.includes(x.t.id));if(!pool.length)pool=d;const tied=pool.filter(x=>x.p===pool[0].p);
+  return tied.length>1?{ids:tied.map(x=>x.t.id),p:pool[0].p,top:d[0]}:null}
 function roundWinner(m){const d=S.teams.map(t=>({t,p:m[t.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(!d.length)return null;
   const g=S.gifts=S.gifts||[];const pick=d.find(x=>!g.includes(x.t.id))||d[0];return {t:pick.t,p:pick.p,top:d[0].t.id!==pick.t.id?d[0].t:null}}
 function revealWinner(w,rs){const T=S.teams,n=T.length,rn=(ROUNDS.find(r=>r.v===rs.v)||{}).n||'';
@@ -1493,7 +1523,9 @@ podium(){head('التتويج','الترتيب النهائي');showTurn(false);
   stage.innerHTML=`<div class="center"><h2 style="font-size:clamp(30px,4.4vw,72px)">مبروك للفايزين</h2>
    <div class="podium">${ord.map(i=>{const g=top[i];return `<div class="pod p${i+1} ${g.length>1?'tie':''}" style="--c:${g[0].color}"><div class="ic">${g.map(t=>ic(t)).join('')}</div><div class="nm">${g.map(t=>esc(t.name)).join(g.length>2?' · ':'<br>')}</div><div class="blk">${g[0].score}</div></div>`}).join('')}</div>
    <div class="rest">${rest.map((g,k)=>g.map(t=>`<div><span>${k+4}. ${ic(t)} ${esc(t.name)}</span><span>${t.score}</span></div>`).join('')).join('')}</div>
-   <p class="lead">كل عام والإمارات وأهلها بخير.</p></div>`;sfx.win();confetti()}
+   ${top.some(g=>g.length>1)?'<div class="row"><button class="btn primary" id="ptie">⚖️ سؤال الحسم للمتعادلين</button></div>':''}
+   <p class="lead">كل عام والإمارات وأهلها بخير.</p></div>`;sfx.win();confetti();
+  if($('ptie'))$('ptie').onclick=()=>{const g=top.find(g=>g.length>1);tieBreak(g.map(t=>t.id),id=>{addScore(id,10,true);V.podium()})}}
 };
 const AUD={kids:'k',riddles:'r',proverbs:'p'};
 ['riddles','proverbs','emoji','kids'].forEach(k=>{V[k]=()=>{const d=DECK[k],u=S.used[k]=S.used[k]||{};
@@ -1526,7 +1558,7 @@ function go(v){
   /* نقاط كل جولة تنحسب بروحها. لوحة التحدي ما يطلع فايزها إلا لما تخلص الأسئلة كلها */
   /* جولة الأشبال ما يطلع فايزها إلا بعد ما ينلعب جزئينها */
   const pv=RK(S.view),m=S.rp&&S.rp[pv];
-  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())&&!(pv==='xo'&&S.xoC&&S.xoC.on&&S.xoC.pairs.some(p=>p[2]==null))){delete S.rp[pv];save();const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
+  if(v==='hub'&&pv!=='hub'&&m&&!(pv==='board'&&Object.keys(S.used.board||{}).length<30)&&!(pv==='cubs'&&!cubsBoth())&&!(pv==='xo'&&S.xoC&&S.xoC.on&&S.xoC.pairs.some(p=>p[2]==null))){delete S.rp[pv];save();const tie=roundTie(m);if(tie){go2(v);return tieBreak(tie.ids,id=>revealWinner({t:team(id),p:tie.p,top:tie.top.t.id!==id&&tie.top.p>tie.p?tie.top.t:null},{v:pv}))}const w=roundWinner(m);if(w){go2(v);return revealWinner(w,{v:pv})}}
   go2(v)}
 function go2(v){timerStop();{clearInterval(CBT);CBT=null;const ct=document.getElementById('cubt');if(ct)ct.remove()}NET.hq=null;const he=$('hEnd');if(he){he.hidden=(v==='hub'||v==='setup'||v==='intro');he.onclick=()=>{closeM();go(v==='kids'||v==='emoji'?'cubs':'hub')}}if(modal.classList.contains('on'))closeM();NET.xo=null;NET.xoG=null;NET.onXoPick=NET.onXoAns=null;NET.xoC=null;NET.onXoChal=null;NET.buzz=null;NET.onBuzz=null;NET.final=null;NET.onFinal=NET.onFinalAns=null;NET.memF=null;NET.memG=null;NET.onMemPick=null;S.view=v;save();stage.scrollTop=0;document.body.classList.toggle('vintro',v==='intro');bgm(v==='intro');$('nHome').classList.toggle('on',v==='hub');V[v]();renderScores()}
 
