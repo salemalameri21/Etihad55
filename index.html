@@ -477,6 +477,8 @@ body.fs-touch .rail{padding-top:76px}
 }
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="mq.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -1033,7 +1035,7 @@ function onChips(root,fn){root.querySelectorAll('[data-tid]').forEach(b=>b.oncli
 /* ============ ربط التلفونات (باركود واحد، كل تلفون يختار فريقه) ============ */
 let ASKTOK=null;
 const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:null,onMemPick:null,final:null,onFinal:null,onFinalAns:null,on:false,peer:null,conns:new Set(),room:null,tries:0,status:'',buzz:null,xo:null,onBuzz:null,onXoPick:null,onXoAns:null,
-  ok(){return !!window.Peer&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
+  ok(){return !!(window.Peer||(window.MQ_OK&&MQ_OK()))&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)},
   url(){return new URL('play.html?r='+this.room,location.href).href},
   start(){if(!this.ok())return;this.on=true;
     const wake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wake();
@@ -1044,17 +1046,22 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;wake();const p=this.peer;
       try{if(!p||p.destroyed){this.open()}else if(p.disconnected){p.reconnect()}}catch(e){this.open()}});if(!S.room){S.room=Math.random().toString(36).slice(2,7);save()}this.room=S.room;$('nPhones').hidden=false;this.open()},
   newRoom(){S.room=Math.random().toString(36).slice(2,7);save();this.room=S.room;this.conns.forEach(c=>{try{c.close()}catch(e){}});this.conns.clear();try{this.peer&&this.peer.destroy()}catch(e){}this.tries=0;this.open();netUI()},
-  open(){const p=this.peer=new Peer('etihad55-'+this.room,{debug:0});this.status='wait';netUI();
-    p.on('open',()=>{if(p!==this.peer)return;this.tries=0;clearTimeout(this.healT);this.status='ok';netUI()});
-    p.on('connection',c=>{c.team=null;
+  /* أي اتصال جديد (مباشر أو عن طريق سيرفر الرسائل) ينضاف بنفس الطريقة */
+  onConn(c){c.team=null;
       c.on('open',()=>{this.conns.add(c);this.sendTo(c);netUI()});
       c.on('data',d=>this.msg(c,d));
-      const drop=()=>{this.conns.delete(c);netUI()};c.on('close',drop);c.on('error',drop)});
+      const drop=()=>{this.conns.delete(c);netUI()};c.on('close',drop);c.on('error',drop)},
+  mqStart(){if(this.mq&&this.mq.room===this.room)return;this.mqStop();if(!(window.MQ_OK&&MQ_OK()))return;try{const m=this.mq=new MqHosts(this.room);m.room=this.room;m.on('connection',c=>this.onConn(c));m.on('state',()=>netUI())}catch(e){this.mq=null}},
+  mqStop(){if(this.mq){try{this.mq.destroy()}catch(e){}this.mq=null}},
+  st(){return this.mq&&this.mq.ok&&this.status!=='busy'?'ok':this.status},
+  open(){if(this.status!=='busy')this.mqStart();if(!window.Peer){this.status='wait';netUI();return}const p=this.peer=new Peer('etihad55-'+this.room,{debug:0});this.status='wait';netUI();
+    p.on('open',()=>{if(p!==this.peer)return;this.tries=0;clearTimeout(this.healT);this.status='ok';this.mqStart();netUI()});
+    p.on('connection',c=>this.onConn(c));
     /* إذا انقطع الآيباد عن السيرفر يحاول يرجع كل ثانيتين لين يرجع، والتلفونات المتصلة تظل شغالة */
     p.on('disconnected',()=>{if(p!==this.peer)return;this.status='bad';netUI();this.heal(p)});
     p.on('error',e=>{if(p!==this.peer)return;
       /* الغرفة محجوزة من قبل (مثلاً بعد تحديث الصفحة): ننتظر لين تنفك ونرجع لنفس الغرفة، وما نغيّر رقمها أبداً */
-      if(e.type==='unavailable-id'){this.tries++;try{p.destroy()}catch(x){}this.status=this.tries>=5?'busy':'wait';netUI();setTimeout(()=>{if(p===this.peer)this.open()},3000)}
+      if(e.type==='unavailable-id'){this.tries++;try{p.destroy()}catch(x){}this.status=this.tries>=5?'busy':'wait';if(this.status==='busy')this.mqStop();netUI();setTimeout(()=>{if(p===this.peer)this.open()},3000)}
       else if(['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){this.status='bad';netUI();this.heal(p)}})},
   heal(p){clearTimeout(this.healT);this.healT=setTimeout(()=>{if(p!==this.peer||!this.on)return;
       try{if(p.destroyed){this.open();return}if(p.disconnected){p.reconnect();this.heal(p)}}catch(e){this.heal(p)}},2000)},
@@ -1089,9 +1096,9 @@ const NET={win:null,hq:null,onJudge:null,xoC:null,onXoChal:null,memF:null,memG:n
 setInterval(()=>{if(!NET.on)return;let st=null;NET.conns.forEach(c=>{if(!c.isWatch)return;st=st||NET.state();try{c.send(Object.assign({},st,{you:null,me:NET.uid(c)}))}catch(e){}})},500);
 function netUI(){const b=$('nPhones');if(!NET.on)return;if(NET.onFinal)setTimeout(()=>NET.onFinal&&NET.onFinal('conn'),0);
   let n=0;NET.conns.forEach(c=>{if(team(c.team))n++});
-  b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.status==='ok'?'':' bad');
+  b.textContent='التلفونات'+(n?' ('+n+')':'');b.className='netdot'+(NET.st()==='ok'?'':' bad');
   const box=$('pcnt');if(box)box.innerHTML=S.teams.map(t=>{const k=NET.count(t.id);return `<span class="chip ${k?'':'dim'}" style="--c:${t.color}"><i>${ic(t)}</i>${esc(t.name)}<span class="cnt">📱 ${k}</span></span>`}).join('');
-  const st=$('pst');if(st)st.textContent=NET.status==='ok'?'الفرق جاهزة ✓':NET.status==='bad'?'في مشكلة في النت، نحاول نرجع… (التلفونات المتصلة شغالة)':NET.status==='busy'?'⚠️ اللعبة مفتوحة في صفحة ثانية بنفس الجهاز. سكّروا الصفحة الثانية وتنحل لحالها':'نجهّز الغرفة…'}
+  const st=$('pst');if(st)st.textContent=NET.st()==='ok'?'الفرق جاهزة ✓':NET.st()==='bad'?'في مشكلة في النت، نحاول نرجع… (التلفونات المتصلة شغالة)':NET.st()==='busy'?'⚠️ اللعبة مفتوحة في صفحة ثانية بنفس الجهاز. سكّروا الصفحة الثانية وتنحل لحالها':'نجهّز الغرفة…'}
 function phonesModal(mode='teams'){if(!NET.on)return;
   /* باركود واحد كبير يتبدّل: الفرق، أو حكم المسابقة، أو المشاهدين */
   const M={teams:{u:NET.url(),t:'📱 صوّروا الباركود<br>واختاروا فريقكم',c:'var(--green)'},host:{u:NET.url()+'&host=1',t:'🧑‍⚖️ حكم المسابقة<br><small style="font-size:.5em;color:var(--mute)">لا تورّيه أحد، فيه الأجوبة</small>',c:'var(--ink)'},watch:{u:NET.url()+'&watch=1',t:'👀 مشاهدين<br><small style="font-size:.5em;color:var(--mute)">يتابعون المسابقة مباشرة</small>',c:'#1F6FB5'}}[mode];

@@ -94,6 +94,8 @@ main{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;padding-bot
 <main id="main"><div class="st" id="st">نتصل بالشاشة…</div><div class="center" id="body"><div class="lead">لحظة…</div></div></main>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="mq.js"></script>
 <script>
 const R=(new URLSearchParams(location.search).get('r')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
 const KEY='e55-team-'+R;
@@ -145,17 +147,19 @@ function watchView(){const W=S.watch||{},T=S.teams||[],tm=id=>T.find(x=>x.id===i
 
 
 if(!R){status('الرابط ناقص. صوّروا الباركود من الشاشة مرة ثانية','bad');body('')}
-else if(!window.Peer){status('ما قدرنا نحمّل اللعبة. تأكدوا من النت وحدّثوا الصفحة','bad');body('')}
+else if(!window.Peer&&!(window.MQ_OK&&MQ_OK())){status('ما قدرنا نحمّل اللعبة. تأكدوا من النت وحدّثوا الصفحة','bad');body('')}
 else connect();
 
-function again(t){online=false;status(t,'bad');if(retry)return;retry=setTimeout(()=>{retry=null;connect()},2500)}
+/* نبدأ بسيرفر الرسائل (يشتغل على أي شبكة)، وإذا فشل مرتين نجرب الاتصال المباشر، وهكذا */
+var FAILS=0,USEMQ=!!(window.MQ_OK&&MQ_OK());
+function again(t){online=false;status(t,'bad');FAILS++;if(FAILS%2===0&&window.Peer&&window.MQ_OK&&MQ_OK())USEMQ=!USEMQ;if(!window.Peer)USEMQ=true;if(retry)return;retry=setTimeout(()=>{retry=null;connect()},2500)}
 function connect(){
   if(retry){clearTimeout(retry);retry=null}
   try{peer&&peer.destroy()}catch(e){}
-  const p=peer=new Peer({debug:0});
+  const p=peer=USEMQ?new MqPeer():new Peer({debug:0});
   p.on('open',()=>{if(p!==peer)return;
     const c=conn=p.connect('etihad55-'+R,{reliable:true});
-    c.on('open',()=>{if(c!==conn)return;online=true;if(HOST)tx({type:'host-join'});else if(WATCH)tx({type:'watch'});else tx({type:'join',team:my});render()});
+    c.on('open',()=>{if(c!==conn)return;online=true;FAILS=0;if(HOST)tx({type:'host-join'});else if(WATCH)tx({type:'watch'});else tx({type:'join',team:my});render()});
     c.on('data',d=>{if(c!==conn)return;if(d&&d.type==='st'){S=d;heal();render()}});
     c.on('close',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')});
     c.on('error',()=>{if(c===conn)again('انقطع الاتصال… نرجع نتصل')})});
@@ -310,5 +314,6 @@ function xoView(X){
   document.querySelectorAll('.opt[data-i]:not([disabled])').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);tx({type:'xo-ans',i:Number(b.dataset.i)})});
 }
 </script>
+<script>addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch(e){}});</script>
 </body>
 </html>
